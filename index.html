@@ -722,24 +722,24 @@
           <span class="lab-badge secondary">JS Puro · 0 Dependencias</span>
         </div>
         <h1 class="lab-title">Nephron-Filter-Lab</h1>
-        <p class="lab-subtitle">
+        <p class="lab-subtitle"><span data-i18n-key="Simulación interactiva de la dinámica de filtración glomerular en la nefrona: observa el tránsito de células sanguíneas, proteínas, agua y solutos a través de la barrera de filtración gobernado línea a línea por las ecuaciones de Starling.">
           Simulación interactiva de la dinámica de filtración glomerular en la nefrona: observa el tránsito de células sanguíneas, proteínas, agua y solutos a través de la barrera de filtración gobernado línea a línea por las ecuaciones de Starling.
-        </p>
+        </span></p>
       </div>
 
       <div class="kpi-strip" aria-label="Indicadores fisiológicos en tiempo real">
         <div class="kpi-card">
-          <span class="kpi-label">Presión Neta (NFP)</span>
+          <span class="kpi-label"><span data-i18n-key="Presión Neta (NFP)">Presión Neta (NFP)</span></span>
           <span id="kpiNfp" class="kpi-value">+10.0 mmHg</span>
           <span id="kpiNfpStatus" class="kpi-sub">Filtración activa</span>
         </div>
         <div class="kpi-card">
-          <span class="kpi-label">TFG Estimada (GFR)</span>
+          <span class="kpi-label"><span data-i18n-key="TFG Estimada (GFR)">TFG Estimada (GFR)</span></span>
           <span id="kpiGfr" class="kpi-value">125.0 mL/min</span>
           <span id="kpiGfrStatus" class="kpi-sub">Rango fisiológico</span>
         </div>
         <div class="kpi-card">
-          <span class="kpi-label">Fuerza Filtrante Bruta</span>
+          <span class="kpi-label"><span data-i18n-key="Fuerza Filtrante Bruta">Fuerza Filtrante Bruta</span></span>
           <span id="kpiGross" class="kpi-value">40 vs 30 mmHg</span>
           <span id="kpiBarrierLabel" class="kpi-sub">Barrera íntegra (1.0x)</span>
         </div>
@@ -751,8 +751,8 @@
          ===================================================================== -->
     <section class="presets-section" aria-label="Escenarios clínicos y fisiológicos">
       <div class="section-header-inline">
-        <h2 class="section-title">Escenarios Fisiológicos y Patológicos</h2>
-        <span class="section-hint">Selecciona un escenario para cargar sus parámetros hemodinámicos y de barrera</span>
+        <h2 class="section-title"><span data-i18n-key="Escenarios Fisiológicos y Patológicos">Escenarios Fisiológicos y Patológicos</span></h2>
+        <span class="section-hint"><span data-i18n-key="Selecciona un escenario para cargar sus parámetros hemodinámicos y de barrera">Selecciona un escenario para cargar sus parámetros hemodinámicos y de barrera</span></span>
       </div>
       <div id="presetButtons" class="preset-buttons"></div>
     </section>
@@ -764,10 +764,10 @@
       <!-- Columna izquierda: Simulación visual + Balance de fuerzas -->
       <section class="panel" aria-label="Simulación visual de la barrera glomerular">
         <div class="section-header-inline">
-          <h2 class="section-title">Barrera de Filtración Glomerular en Tiempo Real</h2>
-          <span id="canvasModeBadge" class="section-hint" style="font-family: var(--font-mono); color: var(--accent-cyan);">
+          <h2 class="section-title"><span data-i18n-key="Barrera de Filtración Glomerular en Tiempo Real">Barrera de Filtración Glomerular en Tiempo Real</span></h2>
+          <span id="canvasModeBadge" class="section-hint" style="font-family: var(--font-mono); color: var(--accent-cyan);"><span data-i18n-key="Endotelio fenestrado · MBG · Podocitos">
             Endotelio fenestrado · MBG · Podocitos
-          </span>
+          </span></span>
         </div>
 
         <div class="sim-canvas-wrap">
@@ -776,26 +776,26 @@
 
         <div class="legend-bar" aria-label="Leyenda de partículas simuladas">
           <span class="legend-item">
-            <span class="legend-swatch" style="background: #ef4444; box-shadow: 0 0 8px rgba(239,68,68,0.6);"></span>
+            <span class="legend-swatch" style="background: #ef4444; box-shadow: 0 0 8px rgba(239,68,68,0.6);"></span><span data-i18n-key="Eritrocitos (retenidos)">
             Eritrocitos (retenidos)
-          </span>
+          </span></span>
           <span class="legend-item">
             <span class="legend-swatch" style="background: #fbbf24; box-shadow: 0 0 8px rgba(251,191,36,0.55);"></span>
             Proteínas / Albúmina (fuga si π<sub>bs</sub> &gt; 0 o daño)
           </span>
           <span class="legend-item">
-            <span class="legend-swatch" style="background: #38bdf8;"></span>
+            <span class="legend-swatch" style="background: #38bdf8;"></span><span data-i18n-key="Agua (H₂O · flujo proporcional a TFG)">
             Agua (H₂O · flujo proporcional a TFG)
-          </span>
+          </span></span>
           <span class="legend-item">
-            <span class="legend-swatch" style="background: #34d399;"></span>
+            <span class="legend-swatch" style="background: #34d399;"></span><span data-i18n-key="Glucosa e iones (filtrados)">
             Glucosa e iones (filtrados)
-          </span>
+          </span></span>
         </div>
 
         <div class="force-balance-box">
           <div class="force-balance-top">
-            <strong style="font-size: 0.86rem;">Balance Vectorial de Fuerzas de Starling</strong>
+            <strong style="font-size: 0.86rem;"><span data-i18n-key="Balance Vectorial de Fuerzas de Starling">Balance Vectorial de Fuerzas de Starling</span></strong>
             <span id="forceSummaryText" style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-secondary);"></span>
           </div>
           <div class="force-tracks">
@@ -831,8 +831,8 @@
       <!-- Columna derecha: Controles interactivos -->
       <aside class="panel" aria-label="Controles de presiones y coeficiente de filtración">
         <div class="section-header-inline">
-          <h2 class="section-title">Parámetros de Starling y Barrera</h2>
-          <span class="section-hint">Ajuste manual</span>
+          <h2 class="section-title"><span data-i18n-key="Parámetros de Starling y Barrera">Parámetros de Starling y Barrera</span></h2>
+          <span class="section-hint"><span data-i18n-key="Ajuste manual">Ajuste manual</span></span>
         </div>
 
         <div class="controls-stack">
@@ -840,7 +840,7 @@
           <div class="slider-card">
             <div class="slider-header">
               <div>
-                <label for="sliderPgc" class="slider-name">Presión Hidrostática Capilar</label>
+                <label for="sliderPgc" class="slider-name"><span data-i18n-key="Presión Hidrostática Capilar">Presión Hidrostática Capilar</span></label>
                 <span class="slider-symbol">P_gc</span>
               </div>
               <span id="outPgc" class="slider-readout">55.0 mmHg</span>
@@ -854,7 +854,7 @@
           <div class="slider-card">
             <div class="slider-header">
               <div>
-                <label for="sliderPbs" class="slider-name">Presión Hidrostática de Bowman</label>
+                <label for="sliderPbs" class="slider-name"><span data-i18n-key="Presión Hidrostática de Bowman">Presión Hidrostática de Bowman</span></label>
                 <span class="slider-symbol">P_bs</span>
               </div>
               <span id="outPbs" class="slider-readout">15.0 mmHg</span>
@@ -868,7 +868,7 @@
           <div class="slider-card">
             <div class="slider-header">
               <div>
-                <label for="sliderPigc" class="slider-name">Presión Oncótica Capilar</label>
+                <label for="sliderPigc" class="slider-name"><span data-i18n-key="Presión Oncótica Capilar">Presión Oncótica Capilar</span></label>
                 <span class="slider-symbol">π_gc</span>
               </div>
               <span id="outPigc" class="slider-readout">30.0 mmHg</span>
@@ -882,7 +882,7 @@
           <div class="slider-card">
             <div class="slider-header">
               <div>
-                <label for="sliderPibs" class="slider-name">Presión Oncótica de Bowman</label>
+                <label for="sliderPibs" class="slider-name"><span data-i18n-key="Presión Oncótica de Bowman">Presión Oncótica de Bowman</span></label>
                 <span class="slider-symbol">π_bs</span>
               </div>
               <span id="outPibs" class="slider-readout">0.0 mmHg</span>
@@ -896,7 +896,7 @@
           <div class="slider-card">
             <div class="slider-header">
               <div>
-                <label for="sliderKf" class="slider-name">Coeficiente de Filtración (Permeabilidad × Área)</label>
+                <label for="sliderKf" class="slider-name"><span data-i18n-key="Coeficiente de Filtración (Permeabilidad × Área)">Coeficiente de Filtración (Permeabilidad × Área)</span></label>
                 <span class="slider-symbol">K_f</span>
               </div>
               <span id="outKf" class="slider-readout">1.00× (12.5 mL/min/mmHg)</span>
@@ -907,8 +907,8 @@
           </div>
 
           <div class="actions-row">
-            <button id="btnResetNormal" type="button" class="btn-secondary">Restaurar Fisiología Normal</button>
-            <button id="btnTogglePause" type="button" class="btn-secondary">Pausar / Reanudar Flujo</button>
+            <button id="btnResetNormal" type="button" class="btn-secondary"><span data-i18n-key="Restaurar Fisiología Normal">Restaurar Fisiología Normal</span></button>
+            <button id="btnTogglePause" type="button" class="btn-secondary"><span data-i18n-key="Pausar / Reanudar Flujo">Pausar / Reanudar Flujo</span></button>
           </div>
         </div>
       </aside>
@@ -919,8 +919,8 @@
          ===================================================================== -->
     <section class="panel" aria-label="Inspector de código línea a línea y explicación clínica">
       <div class="section-header-inline">
-        <h2 class="section-title">Motor de Cálculo en JavaScript Puro (Línea a Línea)</h2>
-        <span class="section-hint">Cada línea se evalúa en vivo con los valores actuales de la simulación</span>
+        <h2 class="section-title"><span data-i18n-key="Motor de Cálculo en JavaScript Puro (Línea a Línea)">Motor de Cálculo en JavaScript Puro (Línea a Línea)</span></h2>
+        <span class="section-hint"><span data-i18n-key="Cada línea se evalúa en vivo con los valores actuales de la simulación">Cada línea se evalúa en vivo con los valores actuales de la simulación</span></span>
       </div>
 
       <div class="didactic-grid">
@@ -1911,6 +1911,37 @@ document.querySelectorAll("#lang-switcher button").forEach((btn) => {
 document.addEventListener("input", () => setTimeout(() => applyLang(window.__nephronLang), 20), true);
 document.addEventListener("click", () => setTimeout(() => applyLang(window.__nephronLang), 35));
 applyLang(window.__nephronLang);
+</script>
+<script id="full-page-i18n" type="module">
+const TR_FR = {"Fisiología Renal · Fuerzas de Starling JS Puro · 0 Dependencias": "Physiologie Rénale · Forces de Starling JS Pur · 0 Dépendance", "Simulación interactiva de la dinámica de filtración glomerular en la nefrona: observa el tránsito de células sanguíneas, proteínas, agua y solutos a través de la barrera de filtración gobernado línea a línea por las ecuaciones de Starling.": "Simulation interactive de la dynamique de filtration glomérulaire dans le néphron : observez le passage des cellules sanguines, protéines, eau et solutés à travers la barrière de filtration piloté ligne par ligne par les équations de Starling.", "Presión Neta (NFP)": "Pression Nette (NFP)", "Gradiente neto filtrante": "Gradient net de filtration", "TFG Estimada (GFR)": "DFG Estimé (GFR)", "Rango fisiológico de referencia": "Plage physiologique de référence", "Fuerza Filtrante Bruta": "Force Filtrante Brute", "Escenarios Fisiológicos y Patológicos": "Scénarios Physiologiques et Pathologiques", "Selecciona un escenario para cargar sus parámetros hemodinámicos y de barrera": "Sélectionnez un scénario pour charger ses paramètres hémodynamiques et de barrière", "Fisiología Normal": "Physiologie Normale", "Hipertensión Glomerular": "Hypertension Glomérulaire", "Síndrome Nefrótico": "Syndrome Néphrotique", "Obstrucción Urinaria / Cálculo": "Obstruction Urinaire / Calcul", "Shock / Hipotensión Severa": "Choc / Hypotension Sévère", "Barrera de Filtración Glomerular en Tiempo Real": "Barrière de Filtration Glomérulaire en Temps Réel", "Endotelio fenestrado · MBG · Podocitos": "Endothélium fenêtré · MBG · Podocytes", "Eritrocitos (retenidos)": "Érythrocytes (retenus)", "Proteínas / Albúmina (fuga si πbs> 0 o daño)": "Protéines / Albumine (fuite si πbs > 0 ou lésion)", "Agua (H₂O · flujo proporcional a TFG)": "Eau (H₂O · débit proportionnel au DFG)", "Glucosa e iones (filtrados)": "Glucose et ions (filtrés)", "Balance Vectorial de Fuerzas de Starling": "Bilan Vectoriel des Forces de Starling", "Parámetros de Starling y Barrera": "Paramètres de Starling et Barrière", "Ajuste manual": "Réglage manuel", "Presión Hidrostática Capilar": "Pression Hydrostatique Capillaire", "Presión Hidrostática de Bowman": "Pression Hydrostatique de Bowman", "Presión Oncótica Capilar": "Pression Oncotique Capillaire", "Presión Oncótica de Bowman": "Pression Oncotique de Bowman", "Coeficiente de Filtración (Permeabilidad × Área)": "Coefficient de Filtration (Perméabilité × Surface)", "Restaurar Fisiología Normal": "Restaurer la Physiologie Normale", "Pausar / Reanudar Flujo": "Pause / Reprendre le Flux", "Motor de Cálculo en JavaScript Puro (Línea a Línea)": "Moteur de Calcul en JavaScript Pur (Ligne par Ligne)", "Cada línea se evalúa en vivo con los valores actuales de la simulación": "Chaque ligne est évaluée en direct avec les valeurs actuelles de la simulation", "Estado: Fisiología Normal": "État : Physiologie Normale", "Equilibrio Dinámico en la Nefrona Sana": "Équilibre Dynamique dans le Néphron Sain", "MagoPredator SPAIN": "MagoPredator ESPAGNE"};
+const TR_EN = {"Fisiología Renal · Fuerzas de Starling JS Puro · 0 Dependencias": "Renal Physiology · Pure JS Starling Forces · 0 Dependencies", "Simulación interactiva de la dinámica de filtración glomerular en la nefrona: observa el tránsito de células sanguíneas, proteínas, agua y solutos a través de la barrière de filtración gobernado línea a línea por las ecuaciones de Starling.": "Interactive simulation of glomerular filtration dynamics in the nephron: observe blood cells, proteins, water, and solutes across the filtration barrier driven line by line by Starling equations.", "Presión Neta (NFP)": "Net Pressure (NFP)", "Gradiente neto filtrante": "Net filtration gradient", "TFG Estimada (GFR)": "Estimated GFR", "Rango fisiológico de referencia": "Physiological reference range", "Fuerza Filtrante Bruta": "Gross Filtration Force", "Escenarios Fisiológicos y Patológicos": "Physiological and Pathological Scenarios", "Selecciona un escenario para cargar sus parámetros hemodinámicos y de barrera": "Select a scenario to load its hemodynamic and barrier parameters", "Fisiología Normal": "Normal Physiology", "Hipertensión Glomerular": "Glomerular Hypertension", "Síndrome Nefrótico": "Nephrotic Syndrome", "Obstrucción Urinaria / Cálculo": "Urinary Obstruction / Stone", "Shock / Hipotensión Severa": "Shock / Severe Hypotension", "Barrera de Filtración Glomerular en Tiempo Real": "Glomerular Filtration Barrier in Real Time", "Endotelio fenestrado · MBG · Podocitos": "Fenestrated endothelium · GBM · Podocytes", "Eritrocitos (retenidos)": "Erythrocytes (retained)", "Proteínas / Albúmina (fuga si πbs> 0 o daño)": "Proteins / Albumin (leak if πbs > 0 or injury)", "Agua (H₂O · flujo proporcional a TFG)": "Water (H₂O · flow proportional to GFR)", "Glucosa e iones (filtrados)": "Glucose and ions (filtered)", "Balance Vectorial de Fuerzas de Starling": "Starling Forces Vector Balance", "Parámetros de Starling y Barrera": "Starling and Barrier Parameters", "Ajuste manual": "Manual adjustment", "Presión Hidrostática Capilar": "Capillary Hydrostatic Pressure", "Presión Hidrostática de Bowman": "Bowman Hydrostatic Pressure", "Presión Oncótica Capilar": "Capillary Oncotic Pressure", "Presión Oncótica de Bowman": "Bowman Oncotic Pressure", "Coeficiente de Filtración (Permeabilidad × Área)": "Filtration Coefficient (Permeability × Area)", "Restaurar Fisiología Normal": "Restore Normal Physiology", "Pausar / Reanudar Flujo": "Pause / Resume Flow", "Motor de Cálculo en JavaScript Puro (Línea a Línea)": "Pure JavaScript Calculation Engine (Line by Line)", "Cada línea se evalúa en vivo con los valores actuales de la simulación": "Each line is evaluated live using current simulation values", "Estado: Fisiología Normal": "Status: Normal Physiology", "Equilibrio Dinámico en la Nefrona Sana": "Dynamic Balance in the Healthy Nephron", "MagoPredator SPAIN": "MagoPredator SPAIN"};
+const MOTTO_MAP = {
+  es: "«Tecnósfera al servicio de la Biósfera.» — «La Paz Es El Camino.»",
+  fr: "« Technosphère au service de la Biosphère. » — « La Paix Est Le Chemin. »",
+  en: "“Technosphere in service of the Biosphere.” — “Peace Is The Way.”"
+};
+function paintPageLang(lang) {
+  const active = ["es", "fr", "en"].includes(lang) ? lang : "es";
+  const motto = document.getElementById("motto-line");
+  if (motto) motto.textContent = MOTTO_MAP[active];
+  document.querySelectorAll("[data-i18n-key]").forEach((el) => {
+    const k = el.getAttribute("data-i18n-key");
+    if (!k) return;
+    if (active === "es") el.textContent = k;
+    else if (active === "fr" && TR_FR[k]) el.textContent = TR_FR[k];
+    else if (active === "en" && TR_EN[k]) el.textContent = TR_EN[k];
+  });
+}
+document.querySelectorAll("#lang-switcher button").forEach((b) => {
+  b.addEventListener("click", () => {
+    const l = b.dataset.lang || "es";
+    paintPageLang(l);
+    setTimeout(() => paintPageLang(l), 40);
+  });
+});
+document.addEventListener("input", () => setTimeout(() => paintPageLang(localStorage.getItem("nephron-lang") || "es"), 25), true);
+document.addEventListener("click", () => setTimeout(() => paintPageLang(localStorage.getItem("nephron-lang") || "es"), 45));
+paintPageLang(localStorage.getItem("nephron-lang") || "es");
 </script>
 </body>
 </html>
