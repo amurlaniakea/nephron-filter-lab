@@ -1,0 +1,1761 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nephron-Filter-Lab · Dinámica del Filtrado Glomerular</title>
+  <style>
+    /* =========================================================================
+       DESIGN SYSTEM & VARIABLES (Clinical-Scientific Slate Laboratory)
+       Zero external dependencies · Pure CSS · Responsive across mobile/desktop
+       ========================================================================= */
+    :root {
+      --bg-canvas: #090d16;
+      --bg-surface: #101726;
+      --bg-surface-elevated: #162033;
+      --bg-code: #0b101b;
+      --border-subtle: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(148, 163, 184, 0.28);
+
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+
+      --accent-cyan: #22d3ee;
+      --accent-teal: #14b8a6;
+      --accent-blue: #38bdf8;
+      --accent-amber: #fbbf24;
+      --accent-rose: #fb7185;
+      --accent-emerald: #34d399;
+      --accent-violet: #a78bfa;
+
+      --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-card: 0 12px 32px -12px rgba(0, 0, 0, 0.65);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Subtle laboratory grid backdrop */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(circle at 18% 10%, rgba(34, 211, 238, 0.06), transparent 45%),
+        radial-gradient(circle at 85% 18%, rgba(20, 184, 166, 0.05), transparent 42%),
+        linear-gradient(to right, rgba(148, 163, 184, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+      z-index: 0;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    @media (min-width: 768px) {
+      .app-shell {
+        padding: 24px 28px 40px;
+      }
+    }
+
+    /* =========================================================================
+       HEADER & CLINICAL STATUS BAR
+       ========================================================================= */
+    .lab-header {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: linear-gradient(135deg, rgba(16, 23, 38, 0.94), rgba(22, 32, 51, 0.88));
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 18px;
+    }
+
+    @media (min-width: 960px) {
+      .lab-header {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding: 20px 26px;
+      }
+    }
+
+    .brand-block {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lab-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent-cyan);
+      background: rgba(34, 211, 238, 0.1);
+      border: 1px solid rgba(34, 211, 238, 0.25);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .lab-badge.secondary {
+      color: var(--accent-emerald);
+      background: rgba(52, 211, 153, 0.1);
+      border-color: rgba(52, 211, 153, 0.25);
+    }
+
+    .lab-title {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    @media (min-width: 768px) {
+      .lab-title {
+        font-size: 1.6rem;
+      }
+    }
+
+    .lab-subtitle {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      max-width: 760px;
+    }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      width: 100%;
+    }
+
+    @media (min-width: 640px) {
+      .kpi-strip {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (min-width: 960px) {
+      .kpi-strip {
+        width: auto;
+        min-width: 440px;
+      }
+    }
+
+    .kpi-card {
+      background: var(--bg-code);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 2px;
+    }
+
+    .kpi-label {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .kpi-value {
+      font-family: var(--font-mono);
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .kpi-sub {
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+    }
+
+    /* =========================================================================
+       PRESET BAR
+       ========================================================================= */
+    .presets-section {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .section-header-inline {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 0.95rem;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-hint {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .preset-buttons {
+      display: grid;
+      grid-template-columns: repeat(1, 1fr);
+      gap: 10px;
+    }
+
+    @media (min-width: 560px) {
+      .preset-buttons {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 1080px) {
+      .preset-buttons {
+        grid-template-columns: repeat(5, 1fr);
+      }
+    }
+
+    .preset-btn {
+      appearance: none;
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      min-height: 54px;
+      text-align: left;
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 3px;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--border-strong);
+      background: rgba(30, 44, 70, 0.95);
+      transform: translateY(-1px);
+    }
+
+    .preset-btn:active {
+      transform: translateY(0);
+    }
+
+    .preset-btn.active {
+      border-color: var(--accent-cyan);
+      background: linear-gradient(145deg, rgba(34, 211, 238, 0.14), rgba(20, 184, 166, 0.08));
+      box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.35);
+    }
+
+    .preset-name {
+      font-size: 0.88rem;
+      font-weight: 650;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .preset-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .preset-desc {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      line-height: 1.3;
+    }
+
+    /* =========================================================================
+       MAIN WORKSPACE GRID (Simulation + Controls)
+       ========================================================================= */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    @media (min-width: 1100px) {
+      .main-grid {
+        grid-template-columns: minmax(0, 1.45fr) minmax(350px, 0.95fr);
+        align-items: start;
+      }
+    }
+
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-card);
+    }
+
+    /* =========================================================================
+       CANVAS SIMULATION STAGE
+       ========================================================================= */
+    .sim-canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 410px;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      background: #070b14;
+    }
+
+    @media (min-width: 640px) {
+      .sim-canvas-wrap {
+        height: 450px;
+      }
+    }
+
+    canvas#nephronCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: manipulation;
+    }
+
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      margin-top: 12px;
+      padding: 10px 12px;
+      background: var(--bg-code);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .legend-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* Force Balance Readout */
+    .force-balance-box {
+      margin-top: 14px;
+      background: var(--bg-code);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    .force-balance-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 0.84rem;
+    }
+
+    .force-tracks {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .force-row {
+      display: grid;
+      grid-template-columns: 155px 1fr 68px;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.78rem;
+    }
+
+    @media (max-width: 480px) {
+      .force-row {
+        grid-template-columns: 118px 1fr 58px;
+        gap: 8px;
+        font-size: 0.74rem;
+      }
+    }
+
+    .force-label {
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+    }
+
+    .bar-rail {
+      height: 12px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.14s ease-out, background-color 0.2s ease;
+    }
+
+    .force-val {
+      text-align: right;
+      font-family: var(--font-mono);
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    /* =========================================================================
+       STARLING SLIDERS & CONTROLS
+       ========================================================================= */
+    .controls-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .slider-card {
+      background: var(--bg-code);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      transition: border-color 0.15s ease;
+    }
+
+    .slider-card:hover {
+      border-color: rgba(148, 163, 184, 0.25);
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .slider-name {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .slider-symbol {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--accent-cyan);
+      margin-left: 6px;
+    }
+
+    .slider-readout {
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .slider-desc {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    input[type="range"].starling-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 28px; /* Generous touch target */
+      background: transparent;
+      cursor: pointer;
+      margin: 0;
+    }
+
+    input[type="range"].starling-slider::-webkit-slider-runnable-track {
+      height: 8px;
+      border-radius: 999px;
+      background: #1e293b;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+    }
+
+    input[type="range"].starling-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+      border: 2px solid #082f49;
+      margin-top: -8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+
+    input[type="range"].starling-slider:hover::-webkit-slider-thumb {
+      transform: scale(1.08);
+      background: #67e8f9;
+    }
+
+    input[type="range"].starling-slider::-moz-range-track {
+      height: 8px;
+      border-radius: 999px;
+      background: #1e293b;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+    }
+
+    input[type="range"].starling-slider::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+      border: 2px solid #082f49;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+      cursor: pointer;
+    }
+
+    .range-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      margin-top: -2px;
+    }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .btn-secondary {
+      appearance: none;
+      background: var(--bg-surface-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      min-height: 44px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      background: #233352;
+      border-color: var(--accent-cyan);
+    }
+
+    /* =========================================================================
+       DIDACTIC CODE INSPECTOR & CLINICAL EXPLANATION
+       ========================================================================= */
+    .didactic-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    @media (min-width: 1024px) {
+      .didactic-grid {
+        grid-template-columns: 1.25fr 0.75fr;
+        align-items: start;
+      }
+    }
+
+    .code-inspector {
+      background: var(--bg-code);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.62;
+    }
+
+    .code-line {
+      display: flex;
+      gap: 14px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      white-space: pre;
+    }
+
+    .code-line.highlight {
+      background: rgba(34, 211, 238, 0.1);
+      border-left: 3px solid var(--accent-cyan);
+      padding-left: 8px;
+    }
+
+    .line-num {
+      color: var(--text-muted);
+      user-select: none;
+      min-width: 22px;
+      text-align: right;
+    }
+
+    .tok-kw { color: #c084fc; }
+    .tok-fn { color: #38bdf8; }
+    .tok-num { color: #fbbf24; }
+    .tok-val { color: #34d399; font-weight: 600; }
+    .tok-warn { color: #fb7185; font-weight: 600; }
+    .tok-cmt { color: #64748b; font-style: italic; }
+    .tok-op { color: #cbd5e1; }
+
+    .clinical-note {
+      background: var(--bg-code);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+
+    .clinical-note h3 {
+      margin: 0 0 8px;
+      font-size: 0.98rem;
+      color: var(--accent-cyan);
+    }
+
+    .clinical-note p {
+      margin: 0 0 10px;
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+    }
+
+    .clinical-note p:last-child {
+      margin-bottom: 0;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- =====================================================================
+         ENCABEZADO CLÍNICO Y KPIs EN TIEMPO REAL
+         ===================================================================== -->
+    <header class="lab-header">
+      <div class="brand-block">
+        <div class="badge-row">
+          <span class="lab-badge">Fisiología Renal · Fuerzas de Starling</span>
+          <span class="lab-badge secondary">JS Puro · 0 Dependencias</span>
+        </div>
+        <h1 class="lab-title">Nephron-Filter-Lab</h1>
+        <p class="lab-subtitle">
+          Simulación interactiva de la dinámica de filtración glomerular en la nefrona: observa el tránsito de células sanguíneas, proteínas, agua y solutos a través de la barrera de filtración gobernado línea a línea por las ecuaciones de Starling.
+        </p>
+      </div>
+
+      <div class="kpi-strip" aria-label="Indicadores fisiológicos en tiempo real">
+        <div class="kpi-card">
+          <span class="kpi-label">Presión Neta (NFP)</span>
+          <span id="kpiNfp" class="kpi-value">+10.0 mmHg</span>
+          <span id="kpiNfpStatus" class="kpi-sub">Filtración activa</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">TFG Estimada (GFR)</span>
+          <span id="kpiGfr" class="kpi-value">125.0 mL/min</span>
+          <span id="kpiGfrStatus" class="kpi-sub">Rango fisiológico</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Fuerza Filtrante Bruta</span>
+          <span id="kpiGross" class="kpi-value">40 vs 30 mmHg</span>
+          <span id="kpiBarrierLabel" class="kpi-sub">Barrera íntegra (1.0x)</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- =====================================================================
+         ESCENARIOS FISIOLÓGICOS Y PATOLÓGICOS
+         ===================================================================== -->
+    <section class="presets-section" aria-label="Escenarios clínicos y fisiológicos">
+      <div class="section-header-inline">
+        <h2 class="section-title">Escenarios Fisiológicos y Patológicos</h2>
+        <span class="section-hint">Selecciona un escenario para cargar sus parámetros hemodinámicos y de barrera</span>
+      </div>
+      <div id="presetButtons" class="preset-buttons"></div>
+    </section>
+
+    <!-- =====================================================================
+         SIMULACIÓN VISUAL EN CANVAS + CONTROLES DE STARLING
+         ===================================================================== -->
+    <main class="main-grid">
+      <!-- Columna izquierda: Simulación visual + Balance de fuerzas -->
+      <section class="panel" aria-label="Simulación visual de la barrera glomerular">
+        <div class="section-header-inline">
+          <h2 class="section-title">Barrera de Filtración Glomerular en Tiempo Real</h2>
+          <span id="canvasModeBadge" class="section-hint" style="font-family: var(--font-mono); color: var(--accent-cyan);">
+            Endotelio fenestrado · MBG · Podocitos
+          </span>
+        </div>
+
+        <div class="sim-canvas-wrap">
+          <canvas id="nephronCanvas"></canvas>
+        </div>
+
+        <div class="legend-bar" aria-label="Leyenda de partículas simuladas">
+          <span class="legend-item">
+            <span class="legend-swatch" style="background: #ef4444; box-shadow: 0 0 8px rgba(239,68,68,0.6);"></span>
+            Eritrocitos (retenidos)
+          </span>
+          <span class="legend-item">
+            <span class="legend-swatch" style="background: #fbbf24; box-shadow: 0 0 8px rgba(251,191,36,0.55);"></span>
+            Proteínas / Albúmina (fuga si π<sub>bs</sub> &gt; 0 o daño)
+          </span>
+          <span class="legend-item">
+            <span class="legend-swatch" style="background: #38bdf8;"></span>
+            Agua (H₂O · flujo proporcional a TFG)
+          </span>
+          <span class="legend-item">
+            <span class="legend-swatch" style="background: #34d399;"></span>
+            Glucosa e iones (filtrados)
+          </span>
+        </div>
+
+        <div class="force-balance-box">
+          <div class="force-balance-top">
+            <strong style="font-size: 0.86rem;">Balance Vectorial de Fuerzas de Starling</strong>
+            <span id="forceSummaryText" style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-secondary);"></span>
+          </div>
+          <div class="force-tracks">
+            <div class="force-row">
+              <span class="force-label">P_gc (Favorece)</span>
+              <div class="bar-rail"><div id="barPgc" class="bar-fill" style="background: linear-gradient(90deg, #0284c7, #38bdf8);"></div></div>
+              <span id="valPgcBar" class="force-val">55.0</span>
+            </div>
+            <div class="force-row">
+              <span class="force-label">P_bs (Opone)</span>
+              <div class="bar-rail"><div id="barPbs" class="bar-fill" style="background: linear-gradient(90deg, #e11d48, #fb7185);"></div></div>
+              <span id="valPbsBar" class="force-val">15.0</span>
+            </div>
+            <div class="force-row">
+              <span class="force-label">π_gc (Opone)</span>
+              <div class="bar-rail"><div id="barPigc" class="bar-fill" style="background: linear-gradient(90deg, #d97706, #fbbf24);"></div></div>
+              <span id="valPigcBar" class="force-val">30.0</span>
+            </div>
+            <div class="force-row">
+              <span class="force-label">π_bs (Favorece)</span>
+              <div class="bar-rail"><div id="barPibs" class="bar-fill" style="background: linear-gradient(90deg, #059669, #34d399);"></div></div>
+              <span id="valPibsBar" class="force-val">0.0</span>
+            </div>
+            <div class="force-row">
+              <span class="force-label">NFP (Resultante)</span>
+              <div class="bar-rail"><div id="barNfp" class="bar-fill" style="background: linear-gradient(90deg, #0d9488, #22d3ee);"></div></div>
+              <span id="valNfpBar" class="force-val">+10.0</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Columna derecha: Controles interactivos -->
+      <aside class="panel" aria-label="Controles de presiones y coeficiente de filtración">
+        <div class="section-header-inline">
+          <h2 class="section-title">Parámetros de Starling y Barrera</h2>
+          <span class="section-hint">Ajuste manual</span>
+        </div>
+
+        <div class="controls-stack">
+          <!-- P_gc -->
+          <div class="slider-card">
+            <div class="slider-header">
+              <div>
+                <label for="sliderPgc" class="slider-name">Presión Hidrostática Capilar</label>
+                <span class="slider-symbol">P_gc</span>
+              </div>
+              <span id="outPgc" class="slider-readout">55.0 mmHg</span>
+            </div>
+            <div class="slider-desc">Empuja agua y solutos desde el capilar glomerular hacia la cápsula de Bowman.</div>
+            <input id="sliderPgc" class="starling-slider" type="range" min="10" max="110" step="0.5" value="55" />
+            <div class="range-ticks"><span>10</span><span>35</span><span>60</span><span>85</span><span>110 mmHg</span></div>
+          </div>
+
+          <!-- P_bs -->
+          <div class="slider-card">
+            <div class="slider-header">
+              <div>
+                <label for="sliderPbs" class="slider-name">Presión Hidrostática de Bowman</label>
+                <span class="slider-symbol">P_bs</span>
+              </div>
+              <span id="outPbs" class="slider-readout">15.0 mmHg</span>
+            </div>
+            <div class="slider-desc">Presión del líquido ya presente en el espacio de Bowman; se opone al filtrado.</div>
+            <input id="sliderPbs" class="starling-slider" type="range" min="0" max="50" step="0.5" value="15" />
+            <div class="range-ticks"><span>0</span><span>12.5</span><span>25</span><span>37.5</span><span>50 mmHg</span></div>
+          </div>
+
+          <!-- pi_gc -->
+          <div class="slider-card">
+            <div class="slider-header">
+              <div>
+                <label for="sliderPigc" class="slider-name">Presión Oncótica Capilar</label>
+                <span class="slider-symbol">π_gc</span>
+              </div>
+              <span id="outPigc" class="slider-readout">30.0 mmHg</span>
+            </div>
+            <div class="slider-desc">Ejercida por proteínas plasmáticas (albúmina); retiene agua dentro del capilar.</div>
+            <input id="sliderPigc" class="starling-slider" type="range" min="5" max="60" step="0.5" value="30" />
+            <div class="range-ticks"><span>5</span><span>18.75</span><span>32.5</span><span>46.25</span><span>60 mmHg</span></div>
+          </div>
+
+          <!-- pi_bs -->
+          <div class="slider-card">
+            <div class="slider-header">
+              <div>
+                <label for="sliderPibs" class="slider-name">Presión Oncótica de Bowman</label>
+                <span class="slider-symbol">π_bs</span>
+              </div>
+              <span id="outPibs" class="slider-readout">0.0 mmHg</span>
+            </div>
+            <div class="slider-desc">Normalmente ~0 mmHg; aumenta si hay proteinuria / lesión de la barrera.</div>
+            <input id="sliderPibs" class="starling-slider" type="range" min="0" max="25" step="0.5" value="0" />
+            <div class="range-ticks"><span>0</span><span>6.25</span><span>12.5</span><span>18.75</span><span>25 mmHg</span></div>
+          </div>
+
+          <!-- Kf multiplier -->
+          <div class="slider-card">
+            <div class="slider-header">
+              <div>
+                <label for="sliderKf" class="slider-name">Coeficiente de Filtración (Permeabilidad × Área)</label>
+                <span class="slider-symbol">K_f</span>
+              </div>
+              <span id="outKf" class="slider-readout">1.00× (12.5 mL/min/mmHg)</span>
+            </div>
+            <div class="slider-desc">Refleja el área superficial disponible y la conductividad hidráulica de la barrera.</div>
+            <input id="sliderKf" class="starling-slider" type="range" min="0.2" max="1.8" step="0.05" value="1.0" />
+            <div class="range-ticks"><span>0.2×</span><span>0.6×</span><span>1.0×</span><span>1.4×</span><span>1.8×</span></div>
+          </div>
+
+          <div class="actions-row">
+            <button id="btnResetNormal" type="button" class="btn-secondary">Restaurar Fisiología Normal</button>
+            <button id="btnTogglePause" type="button" class="btn-secondary">Pausar / Reanudar Flujo</button>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- =====================================================================
+         INSPECTOR DE CÓDIGO PURO LÍNEA A LÍNEA + NOTA DIDÁCTICA
+         ===================================================================== -->
+    <section class="panel" aria-label="Inspector de código línea a línea y explicación clínica">
+      <div class="section-header-inline">
+        <h2 class="section-title">Motor de Cálculo en JavaScript Puro (Línea a Línea)</h2>
+        <span class="section-hint">Cada línea se evalúa en vivo con los valores actuales de la simulación</span>
+      </div>
+
+      <div class="didactic-grid">
+        <div id="codeInspector" class="code-inspector" role="region" aria-label="Código JavaScript de fuerzas de Starling"></div>
+
+        <div class="clinical-note">
+          <div id="clinicalStatusPill" class="status-pill" style="background: rgba(52, 211, 153, 0.14); color: #34d399; border: 1px solid rgba(52, 211, 153, 0.3);">
+            ● Estado: Fisiología Normal
+          </div>
+          <h3 id="clinicalTitle">Fisiología Glomerular Normal</h3>
+          <p id="clinicalParagraph1"></p>
+          <p id="clinicalParagraph2"></p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- =======================================================================
+       MOTOR DE STARLING Y SIMULACIÓN EN JAVASCRIPT PURO (SIN DEPENDENCIAS)
+       ======================================================================= -->
+  <script>
+    "use strict";
+
+    /**
+     * =========================================================================
+     * 1. MOTOR PURO DE FUERZAS DE STARLING Y FILTRACIÓN GLOMERULAR
+     *    Funciones explícitas y legibles que calculan paso a paso la presión
+     *    neta de filtración (NFP) y la tasa de filtración glomerular (TFG).
+     * =========================================================================
+     */
+
+    const BASE_KF_ML_MIN_MMHG = 12.5; // Coeficiente basal de referencia (125 mL/min / 10 mmHg)
+
+    /**
+     * Calcula la gradiente hidrostática neta a través de la pared capilar.
+     * Positivo favorece la salida de líquido desde el capilar hacia Bowman.
+     * @param {number} pgc - Presión hidrostática del capilar glomerular (mmHg)
+     * @param {number} pbs - Presión hidrostática de la cápsula de Bowman (mmHg)
+     * @returns {number} Gradiente hidrostática neta (mmHg)
+     */
+    function calcularGradienteHidrostatica(pgc, pbs) {
+      const gradienteHidrostatico = pgc - pbs;
+      return gradienteHidrostatico;
+    }
+
+    /**
+     * Calcula la gradiente oncótica (coloidosmótica) neta opositora al filtrado.
+     * Un aumento de proteínas en el capilar (pi_gc) retiene agua en el lumen;
+     * un aumento de proteínas en Bowman (pi_bs) atrae agua hacia el filtrado.
+     * @param {number} pigc - Presión oncótica capilar glomerular (mmHg)
+     * @param {number} pibs - Presión oncótica en espacio de Bowman (mmHg)
+     * @returns {number} Gradiente oncótica neta (mmHg)
+     */
+    function calcularGradienteOncotica(pigc, pibs) {
+      const gradienteOncotico = pigc - pibs;
+      return gradienteOncotico;
+    }
+
+    /**
+     * Calcula la Presión Neta de Filtración (Net Filtration Pressure / P_fil).
+     * Ecuación de Starling: NFP = (P_gc - P_bs) - (pi_gc - pi_bs)
+     * @param {number} pgc
+     * @param {number} pbs
+     * @param {number} pigc
+     * @param {number} pibs
+     * @returns {number} Presión neta de filtración en mmHg
+     */
+    function calcularPresionNetaFiltracion(pgc, pbs, pigc, pibs) {
+      const deltaP = calcularGradienteHidrostatica(pgc, pbs);
+      const deltaPi = calcularGradienteOncotica(pigc, pibs);
+      const nfp = deltaP - deltaPi;
+      return nfp;
+    }
+
+    /**
+     * Calcula el coeficiente efectivo de filtración (Kf) en mL/min/mmHg.
+     * @param {number} kfMultiplier - Factor adimensional de integridad/área (ej. 1.0)
+     * @returns {number} Coeficiente Kf en mL/min/mmHg
+     */
+    function calcularCoeficienteFiltracion(kfMultiplier) {
+      const kfEfectivo = BASE_KF_ML_MIN_MMHG * kfMultiplier;
+      return kfEfectivo;
+    }
+
+    /**
+     * Estima la Tasa de Filtración Glomerular (GFR / TFG) en mL/min.
+     * Si NFP <= 0, no hay presión neta que impulse el filtrado hacia Bowman (TFG = 0).
+     * @param {number} kfEfectivo - Coeficiente en mL/min/mmHg
+     * @param {number} nfp - Presión neta de filtración en mmHg
+     * @returns {number} TFG estimada en mL/min (>= 0)
+     */
+    function calcularTfgEstimada(kfEfectivo, nfp) {
+      const flujoBruto = kfEfectivo * nfp;
+      const gfr = flujoBruto > 0 ? flujoBruto : 0;
+      return gfr;
+    }
+
+    /**
+     * Evalúa el conjunto completo de variables de Starling para un estado dado.
+     * @param {Object} state
+     */
+    function evaluarEstadoStarling(state) {
+      const pgc = Number(state.pgc);
+      const pbs = Number(state.pbs);
+      const pigc = Number(state.pigc);
+      const pibs = Number(state.pibs);
+      const kfMultiplier = Number(state.kfMultiplier);
+
+      const deltaP = calcularGradienteHidrostatica(pgc, pbs);
+      const deltaPi = calcularGradienteOncotica(pigc, pibs);
+      const nfp = calcularPresionNetaFiltracion(pgc, pbs, pigc, pibs);
+      const kfEfectivo = calcularCoeficienteFiltracion(kfMultiplier);
+      const gfr = calcularTfgEstimada(kfEfectivo, nfp);
+
+      // Fuerzas totales que favorecen vs. se oponen al filtrado en la ecuación
+      // NFP = (P_gc + pi_bs) - (P_bs + pi_gc)
+      const fuerzasProFiltracion = pgc + pibs;
+      const fuerzasAntiFiltracion = pbs + pigc;
+
+      // Fracción normalizada de filtración (0 en NFP<=0, ~1.0 en fisiología normal de 125 mL/min)
+      const gfrRatio = Math.min(2.6, gfr / 125.0);
+
+      return {
+        pgc,
+        pbs,
+        pigc,
+        pibs,
+        kfMultiplier,
+        deltaP,
+        deltaPi,
+        nfp,
+        kfEfectivo,
+        gfr,
+        gfrRatio,
+        fuerzasProFiltracion,
+        fuerzasAntiFiltracion
+      };
+    }
+
+    /**
+     * =========================================================================
+     * 2. ESCENARIOS CLÍNICOS / FISIOLÓGICOS PREDEFINIDOS
+     * =========================================================================
+     */
+    const PRESETS = [
+      {
+        id: "normal",
+        name: "Fisiología Normal",
+        color: "#34d399",
+        shortDesc: "P_gc 55 · P_bs 15 · π_gc 30 · π_bs 0",
+        params: { pgc: 55, pbs: 15, pigc: 30, pibs: 0, kfMultiplier: 1.0 },
+        badgeText: "● Estado: Fisiología Normal",
+        badgeBg: "rgba(52, 211, 153, 0.14)",
+        badgeColor: "#34d399",
+        title: "Equilibrio Dinámico en la Nefrona Sana",
+        p1: "Con P_gc = 55 mmHg, P_bs = 15 mmHg y π_gc = 30 mmHg (con π_bs ≈ 0 mmHg), la presión neta de filtración resulta en NFP = (55 − 15) − (30 − 0) = +10 mmHg. Multiplicada por K_f = 12.5 mL/min/mmHg, genera una TFG cercana a 125 mL/min.",
+        p2: "Los eritrocitos y la gran mayoría de las proteínas plasmáticas quedan retenidos en el capilar glomerular gracias al tamaño y carga negativa de la barrera trilaminar, mientras el agua, los iones y la glucosa pasan hacia el espacio de Bowman."
+      },
+      {
+        id: "hypertension",
+        name: "Hipertensión Glomerular",
+        color: "#fb7185",
+        shortDesc: "P_gc elevada (80 mmHg) → Hiperfiltración",
+        params: { pgc: 80, pbs: 15, pigc: 32, pibs: 0, kfMultiplier: 1.05 },
+        badgeText: "▲ Estado: Hiperpresión Capilar",
+        badgeBg: "rgba(251, 113, 133, 0.16)",
+        badgeColor: "#fb7185",
+        title: "Aumento de P_gc e Hiperfiltración Glomerular",
+        p1: "Si la presión hidrostática capilar sube a 80 mmHg (por ejemplo, por vasodilatación de la arteriola aferente o hipertensión sistémica transmitida), la fuerza impulsora supera con amplitud a la presión oncótica y a la presión de Bowman, elevando la NFP y la TFG.",
+        p2: "A largo plazo, este exceso de presión y flujo intraglomerular somete a los podocitos y a la membrana basal a estrés mecánico sostenido, favoreciendo glomeruloesclerosis y pérdida progresiva de nefronas."
+      },
+      {
+        id: "nephrotic",
+        name: "Síndrome Nefrótico",
+        color: "#fbbf24",
+        shortDesc: "π_gc baja (16 mmHg) · fuga proteica (π_bs 6)",
+        params: { pgc: 55, pbs: 16, pigc: 16, pibs: 6, kfMultiplier: 0.85 },
+        badgeText: "◆ Estado: Alteración Oncótica y de Barrera",
+        badgeBg: "rgba(251, 191, 36, 0.16)",
+        badgeColor: "#fbbf24",
+        title: "Hipoalbuminemia y Pérdida de Selectividad de Barrera",
+        p1: "En el síndrome nefrótico, la pérdida urinaria de proteínas reduce la presión oncótica plasmática (π_gc baja a ~16 mmHg), disminuyendo la fuerza que retenía líquido dentro del capilar; a su vez, el paso de proteínas a la orina puede elevar ligeramente π_bs y alterar K_f.",
+        p2: "Aunque la caída de π_gc tiende a elevar NFP si P_gc se mantiene, la caída de la presión oncótica plasmática sistémica reduce la capacidad de los capilares periféricos para reabsorber líquido intersticial, contribuyendo al edema clínico."
+      },
+      {
+        id: "obstruction",
+        name: "Obstrucción Urinaria / Cálculo",
+        color: "#a78bfa",
+        shortDesc: "P_bs alta (38 mmHg) → Caída de NFP y TFG",
+        params: { pgc: 55, pbs: 38, pigc: 30, pibs: 0, kfMultiplier: 1.0 },
+        badgeText: "▼ Estado: Contrapresión Tubular Elevada",
+        badgeBg: "rgba(167, 139, 250, 0.16)",
+        badgeColor: "#a78bfa",
+        title: "Aumento de Presión en la Cápsula de Bowman por Obstrucción",
+        p1: "Un cálculo ureteral o una obstrucción del flujo urinario provoca acumulación retrógrada de líquido y eleva P_bs (por ejemplo, hasta 38 mmHg). Esto incrementa la fuerza que se opone al filtrado.",
+        p2: "Como resultado, NFP cae drásticamente (e incluso puede hacerse ≤ 0 mmHg si P_bs iguala o supera a P_gc − π_gc), deteniendo o reduciendo severamente la filtración glomerular."
+      },
+      {
+        id: "shock",
+        name: "Shock / Hipotensión Severa",
+        color: "#38bdf8",
+        shortDesc: "P_gc baja (32 mmHg) → Oliguria / caída TFG",
+        params: { pgc: 32, pbs: 14, pigc: 30, pibs: 0, kfMultiplier: 0.95 },
+        badgeText: "▼ Estado: Hipoperfusión Glomerular",
+        badgeBg: "rgba(56, 189, 248, 0.16)",
+        badgeColor: "#38bdf8",
+        title: "Caída de la Presión Hidrostática Capilar Glomerular",
+        p1: "Durante un shock hipovolémico o hipotensión marcada, P_gc cae por debajo del rango normal (por ejemplo, 32 mmHg). El gradiente hidrostático (P_gc − P_bs) se reduce y apenas logra superar o queda cerca de la presión oncótica (π_gc).",
+        p2: "La NFP disminuye de forma pronunciada, reduciendo la TFG y el volumen de filtrado glomerular disponible para formar orina."
+      }
+    ];
+
+    /**
+     * =========================================================================
+     * 3. ESTADO DE LA APLICACIÓN Y REFERENCIAS DEL DOM
+     * =========================================================================
+     */
+    const appState = {
+      pgc: 55,
+      pbs: 15,
+      pigc: 30,
+      pibs: 0,
+      kfMultiplier: 1.0,
+      activePresetId: "normal",
+      paused: false
+    };
+
+    const dom = {
+      kpiNfp: document.getElementById("kpiNfp"),
+      kpiNfpStatus: document.getElementById("kpiNfpStatus"),
+      kpiGfr: document.getElementById("kpiGfr"),
+      kpiGfrStatus: document.getElementById("kpiGfrStatus"),
+      kpiGross: document.getElementById("kpiGross"),
+      kpiBarrierLabel: document.getElementById("kpiBarrierLabel"),
+      presetButtons: document.getElementById("presetButtons"),
+      canvasModeBadge: document.getElementById("canvasModeBadge"),
+
+      sliderPgc: document.getElementById("sliderPgc"),
+      sliderPbs: document.getElementById("sliderPbs"),
+      sliderPigc: document.getElementById("sliderPigc"),
+      sliderPibs: document.getElementById("sliderPibs"),
+      sliderKf: document.getElementById("sliderKf"),
+
+      outPgc: document.getElementById("outPgc"),
+      outPbs: document.getElementById("outPbs"),
+      outPigc: document.getElementById("outPigc"),
+      outPibs: document.getElementById("outPibs"),
+      outKf: document.getElementById("outKf"),
+
+      barPgc: document.getElementById("barPgc"),
+      barPbs: document.getElementById("barPbs"),
+      barPigc: document.getElementById("barPigc"),
+      barPibs: document.getElementById("barPibs"),
+      barNfp: document.getElementById("barNfp"),
+
+      valPgcBar: document.getElementById("valPgcBar"),
+      valPbsBar: document.getElementById("valPbsBar"),
+      valPigcBar: document.getElementById("valPigcBar"),
+      valPibsBar: document.getElementById("valPibsBar"),
+      valNfpBar: document.getElementById("valNfpBar"),
+      forceSummaryText: document.getElementById("forceSummaryText"),
+
+      codeInspector: document.getElementById("codeInspector"),
+      clinicalStatusPill: document.getElementById("clinicalStatusPill"),
+      clinicalTitle: document.getElementById("clinicalTitle"),
+      clinicalParagraph1: document.getElementById("clinicalParagraph1"),
+      clinicalParagraph2: document.getElementById("clinicalParagraph2"),
+
+      btnResetNormal: document.getElementById("btnResetNormal"),
+      btnTogglePause: document.getElementById("btnTogglePause"),
+      canvas: document.getElementById("nephronCanvas")
+    };
+
+    const ctx = dom.canvas.getContext("2d");
+
+    /**
+     * =========================================================================
+     * 4. SIMULACIÓN VISUAL DE PARTÍCULAS EN CANVAS (ERITROCITOS, PROTEÍNAS,
+     *    AGUA Y SOLUTOS A TRAVÉS DE LA BARRERA GLOMERULAR)
+     * =========================================================================
+     */
+
+    const particles = [];
+
+    function crearParticula(kind) {
+      return {
+        kind, // 'rbc' | 'protein' | 'water' | 'solute'
+        x: Math.random(),
+        y: Math.random(),
+        phase: Math.random() * Math.PI * 2,
+        speedJitter: 0.82 + Math.random() * 0.36,
+        filtered: false,
+        filterProgress: 0,
+        leakedProtein: false
+      };
+    }
+
+    function inicializarParticulas() {
+      particles.length = 0;
+      for (let i = 0; i < 9; i++) particles.push(crearParticula("rbc"));
+      for (let i = 0; i < 16; i++) particles.push(crearParticula("protein"));
+      for (let i = 0; i < 42; i++) particles.push(crearParticula("water"));
+      for (let i = 0; i < 24; i++) particles.push(crearParticula("solute"));
+    }
+
+    let canvasWidth = 800;
+    let canvasHeight = 440;
+    let dpr = 1;
+
+    function resizeCanvas() {
+      const rect = dom.canvas.parentElement.getBoundingClientRect();
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvasWidth = Math.max(320, rect.width);
+      canvasHeight = Math.max(320, rect.height);
+      dom.canvas.width = Math.floor(canvasWidth * dpr);
+      dom.canvas.height = Math.floor(canvasHeight * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    /**
+     * Geometría dinámica de la escena:
+     * - Zona superior (y: 0.14 .. 0.50): Capilar glomerular (flujo de izquierda a derecha)
+     * - Zona media (y: 0.50 .. 0.62): Barrera de filtración (Endotelio fenestrado + MBG + Podocitos)
+     * - Zona inferior (y: 0.62 .. 0.94): Espacio de Bowman / Túbulo proximal (flujo filtrado)
+     */
+    function getGeometry() {
+      const padX = Math.max(18, canvasWidth * 0.035);
+      const width = canvasWidth - padX * 2;
+      const capTop = canvasHeight * 0.13;
+      const capBottom = canvasHeight * 0.48;
+      const barrierTop = capBottom;
+      const barrierBottom = canvasHeight * 0.62;
+      const bowmanTop = barrierBottom;
+      const bowmanBottom = canvasHeight * 0.93;
+
+      return {
+        padX,
+        width,
+        capTop,
+        capBottom,
+        barrierTop,
+        barrierBottom,
+        bowmanTop,
+        bowmanBottom
+      };
+    }
+
+    function actualizarParticulas(dt, metrics) {
+      if (appState.paused) return;
+
+      const geom = getGeometry();
+      const flowSpeed = (0.11 + (metrics.pgc / 110) * 0.18) * (0.65 + 0.35 * metrics.kfMultiplier);
+      const canFilter = metrics.nfp > 0 && metrics.gfr > 0.05;
+      const filtrationRate = canFilter ? Math.min(2.2, (metrics.gfr / 125) * (0.55 + 0.45 * metrics.kfMultiplier)) : 0;
+
+      // Probabilidad de fuga proteica si hay pi_bs > 0 o barrera alterada (kfMultiplier < 0.92 o pi_bs >= 2)
+      const proteinLeakChance =
+        canFilter && (metrics.pibs > 0.5 || metrics.kfMultiplier < 0.92)
+          ? Math.min(0.035, (metrics.pibs * 0.0016 + Math.max(0, 0.95 - metrics.kfMultiplier) * 0.025) * filtrationRate)
+          : 0;
+
+      for (const p of particles) {
+        if (!p.filtered) {
+          // Avance axial en el capilar glomerular
+          p.x += flowSpeed * p.speedJitter * dt;
+
+          // Oscilación vertical suave dentro del capilar
+          const laneCenter = (geom.capTop + geom.capBottom) * 0.5;
+          const laneSpan = (geom.capBottom - geom.capTop) * 0.34;
+          const targetY = laneCenter + Math.sin(p.x * 9 + p.phase) * laneSpan;
+          p.y += (targetY - p.y) * Math.min(1, dt * 8);
+
+          // Intento de cruce por la barrera glomerular en la zona central del capilar
+          const inBarrierZone = p.x > 0.16 && p.x < 0.84;
+
+          if (inBarrierZone && canFilter) {
+            if (p.kind === "water") {
+              if (Math.random() < 0.032 * filtrationRate) {
+                p.filtered = true;
+                p.filterProgress = 0;
+              }
+            } else if (p.kind === "solute") {
+              if (Math.random() < 0.022 * filtrationRate) {
+                p.filtered = true;
+                p.filterProgress = 0;
+              }
+            } else if (p.kind === "protein") {
+              if (proteinLeakChance > 0 && Math.random() < proteinLeakChance) {
+                p.filtered = true;
+                p.leakedProtein = true;
+                p.filterProgress = 0;
+              }
+            }
+            // Eritrocitos ('rbc') nunca atraviesan una barrera de filtración glomerular intacta
+          }
+
+          if (p.x > 1.04) {
+            p.x = -0.04;
+            p.y = geom.capTop + Math.random() * (geom.capBottom - geom.capTop);
+          }
+        } else {
+          // Partícula ya cruzando o en el espacio de Bowman
+          if (p.filterProgress < 1) {
+            p.filterProgress += (1.8 + filtrationRate * 1.4) * dt;
+            const t = Math.min(1, p.filterProgress);
+            const startY = geom.capBottom - 6;
+            const endY = geom.bowmanTop + 14 + ((p.phase * 17) % Math.max(20, geom.bowmanBottom - geom.bowmanTop - 34));
+            p.y = startY + (endY - startY) * t;
+            p.x += flowSpeed * 0.55 * dt;
+          } else {
+            // Flujo en espacio de Bowman / túbulo hacia la derecha
+            const outSpeed = (0.04 + filtrationRate * 0.14) * p.speedJitter;
+            p.x += outSpeed * dt;
+            const bowmanCenter = (geom.bowmanTop + geom.bowmanBottom) * 0.5 + Math.sin(p.x * 6 + p.phase) * ((geom.bowmanBottom - geom.bowmanTop) * 0.24);
+            p.y += (bowmanCenter - p.y) * Math.min(1, dt * 5);
+          }
+
+          if (p.x > 1.05) {
+            p.filtered = false;
+            p.leakedProtein = false;
+            p.filterProgress = 0;
+            p.x = -0.04;
+            p.y = geom.capTop + Math.random() * (geom.capBottom - geom.capTop);
+          }
+        }
+      }
+    }
+
+    function dibujarEscena(metrics) {
+      const geom = getGeometry();
+      ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+
+      // Fondo del espacio de Bowman / túbulo (se ilumina sutilmente según la TFG)
+      const gfrGlow = Math.min(0.18, (metrics.gfr / 125) * 0.11);
+      const bowmanGrad = ctx.createLinearGradient(0, geom.bowmanTop, 0, geom.bowmanBottom);
+      bowmanGrad.addColorStop(0, `rgba(20, 184, 166, ${0.05 + gfrGlow})`);
+      bowmanGrad.addColorStop(1, `rgba(14, 116, 144, ${0.03 + gfrGlow * 0.7})`);
+      ctx.fillStyle = bowmanGrad;
+      ctx.fillRect(geom.padX, geom.bowmanTop, geom.width, geom.bowmanBottom - geom.bowmanTop);
+
+      // Fondo del capilar glomerular (matiz según P_gc)
+      const capGrad = ctx.createLinearGradient(0, geom.capTop, 0, geom.capBottom);
+      const pressureTint = Math.min(0.24, Math.max(0.05, (metrics.pgc - 10) / 100 * 0.2));
+      capGrad.addColorStop(0, `rgba(225, 29, 72, ${pressureTint})`);
+      capGrad.addColorStop(1, `rgba(190, 18, 60, ${pressureTint * 0.55})`);
+      ctx.fillStyle = capGrad;
+      ctx.fillRect(geom.padX, geom.capTop, geom.width, geom.capBottom - geom.capTop);
+
+      // Contornos de cámaras
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.22)";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(geom.padX, geom.capTop, geom.width, geom.capBottom - geom.capTop);
+      ctx.strokeRect(geom.padX, geom.bowmanTop, geom.width, geom.bowmanBottom - geom.bowmanTop);
+
+      // Etiquetas de compartimentos
+      ctx.font = "600 11px ui-monospace, SFMono-Regular, Menlo, monospace";
+      ctx.fillStyle = "rgba(248, 113, 113, 0.9)";
+      ctx.fillText(`CAPILAR GLOMERULAR · P_gc = ${metrics.pgc.toFixed(1)} mmHg · π_gc = ${metrics.pigc.toFixed(1)} mmHg`, geom.padX + 10, geom.capTop + 16);
+
+      ctx.fillStyle = "rgba(45, 212, 191, 0.92)";
+      const nfpSign = metrics.nfp >= 0 ? "+" : "";
+      ctx.fillText(
+        `ESPACIO DE BOWMAN · P_bs = ${metrics.pbs.toFixed(1)} mmHg · π_bs = ${metrics.pibs.toFixed(1)} mmHg · NFP = ${nfpSign}${metrics.nfp.toFixed(1)} mmHg`,
+        geom.padX + 10,
+        geom.bowmanBottom - 10
+      );
+
+      // -----------------------------------------------------------------------
+      // Barrera de filtración trilaminar (Endotelio fenestrado + MBG + Podocitos)
+      // -----------------------------------------------------------------------
+      const bH = geom.barrierBottom - geom.barrierTop;
+      ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
+      ctx.fillRect(geom.padX, geom.barrierTop, geom.width, bH);
+
+      // Capa 1: Endotelio fenestrado (poros visibles según kfMultiplier)
+      const poreCount = Math.max(8, Math.round(18 * metrics.kfMultiplier));
+      const cellW = geom.width / poreCount;
+      const poreW = Math.max(5, Math.min(18, cellW * 0.36 * metrics.kfMultiplier));
+
+      for (let i = 0; i < poreCount; i++) {
+        const x0 = geom.padX + i * cellW;
+        const poreStart = x0 + (cellW - poreW) * 0.5;
+        ctx.fillStyle = "rgba(56, 189, 248, 0.32)";
+        ctx.fillRect(x0 + 1, geom.barrierTop + 2, Math.max(2, poreStart - x0 - 2), bH * 0.26);
+        ctx.fillRect(poreStart + poreW + 1, geom.barrierTop + 2, Math.max(2, x0 + cellW - (poreStart + poreW) - 2), bH * 0.26);
+      }
+
+      // Capa 2: Membrana Basal Glomerular (MBG)
+      ctx.fillStyle = "rgba(167, 139, 250, 0.24)";
+      ctx.fillRect(geom.padX, geom.barrierTop + bH * 0.34, geom.width, bH * 0.28);
+
+      // Capa 3: Pedicelos de podocitos y hendiduras de filtración
+      const podocyteCount = Math.max(10, Math.round(22 * (0.75 + 0.25 * metrics.kfMultiplier)));
+      const podStep = geom.width / podocyteCount;
+      for (let i = 0; i < podocyteCount; i++) {
+        const px = geom.padX + i * podStep + podStep * 0.15;
+        const pw = podStep * 0.62;
+        ctx.fillStyle = "rgba(52, 211, 153, 0.42)";
+        ctx.beginPath();
+        ctx.roundRect(px, geom.barrierTop + bH * 0.65, pw, bH * 0.28, 3);
+        ctx.fill();
+      }
+
+      ctx.font = "500 10px ui-monospace, SFMono-Regular, Menlo, monospace";
+      ctx.fillStyle = "rgba(226, 232, 240, 0.78)";
+      ctx.fillText(`BARRERA (Endotelio + MBG + Podocitos) · K_f = ${metrics.kfEfectivo.toFixed(1)} mL/min/mmHg`, geom.padX + 10, geom.barrierTop + bH * 0.54);
+
+      // Flechas indicadoras de dirección de filtración / reflujo
+      const arrowX = geom.padX + geom.width * 0.5;
+      const arrowY = (geom.barrierTop + geom.barrierBottom) * 0.5;
+      ctx.save();
+      ctx.font = "700 12px ui-sans-serif, system-ui, sans-serif";
+      ctx.textAlign = "right";
+      if (metrics.nfp > 0.1) {
+        ctx.fillStyle = "#22d3ee";
+        ctx.fillText(`↓ FILTRANDO (TFG ${metrics.gfr.toFixed(0)} mL/min)`, geom.padX + geom.width - 12, arrowY + 4);
+      } else {
+        ctx.fillStyle = "#fb7185";
+        ctx.fillText("✕ SIN FILTRACIÓN NETA (NFP ≤ 0)", geom.padX + geom.width - 12, arrowY + 4);
+      }
+      ctx.restore();
+
+      // -----------------------------------------------------------------------
+      // Dibujo de partículas animadas
+      // -----------------------------------------------------------------------
+      for (const p of particles) {
+        const px = geom.padX + p.x * geom.width;
+        const py = p.y;
+
+        if (px < geom.padX - 16 || px > geom.padX + geom.width + 16) continue;
+
+        if (p.kind === "rbc") {
+          // Eritrocito bicóncavo esquemático (grande, retenido en capilar)
+          ctx.save();
+          ctx.translate(px, py);
+          ctx.fillStyle = "#ef4444";
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 10.5, 6.2, Math.sin(p.phase + p.x * 5) * 0.18, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "rgba(254, 202, 202, 0.55)";
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          // Depresión central suave
+          ctx.fillStyle = "rgba(127, 29, 29, 0.55)";
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 4.2, 2.2, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        } else if (p.kind === "protein") {
+          // Proteína plasmática (albúmina)
+          ctx.save();
+          ctx.translate(px, py);
+          ctx.fillStyle = p.leakedProtein ? "#f59e0b" : "#fbbf24";
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 6.2, 4.2, 0.35, 0, Math.PI * 2);
+          ctx.fill();
+          if (p.leakedProtein) {
+            ctx.strokeStyle = "#fef08a";
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+          }
+          ctx.restore();
+        } else if (p.kind === "water") {
+          // Molécula de agua (H2O)
+          ctx.fillStyle = p.filtered ? "#67e8f9" : "#38bdf8";
+          ctx.beginPath();
+          ctx.arc(px, py, 2.8, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (p.kind === "solute") {
+          // Glucosa e iones
+          ctx.fillStyle = p.filtered ? "#6ee7b7" : "#34d399";
+          ctx.beginPath();
+          ctx.arc(px, py, 3.3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    let lastTimestamp = 0;
+    function animationLoop(timestamp) {
+      if (!lastTimestamp) lastTimestamp = timestamp;
+      const dt = Math.min(0.05, (timestamp - lastTimestamp) / 1000);
+      lastTimestamp = timestamp;
+
+      const metrics = evaluarEstadoStarling(appState);
+      actualizarParticulas(dt, metrics);
+      dibujarEscena(metrics);
+
+      requestAnimationFrame(animationLoop);
+    }
+
+    /**
+     * =========================================================================
+     * 5. SINCRONIZACIÓN DE UI, BARRAS DE FUERZAS E INSPECTOR DE CÓDIGO PURO
+     * =========================================================================
+     */
+
+    function renderPresets() {
+      dom.presetButtons.innerHTML = "";
+      for (const preset of PRESETS) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "preset-btn" + (appState.activePresetId === preset.id ? " active" : "");
+        btn.setAttribute("aria-pressed", appState.activePresetId === preset.id ? "true" : "false");
+
+        btn.innerHTML = `
+          <span class="preset-name">
+            <span class="preset-dot" style="background: ${preset.color};"></span>
+            ${preset.name}
+          </span>
+          <span class="preset-desc">${preset.shortDesc}</span>
+        `;
+
+        btn.addEventListener("click", () => {
+          appState.pgc = preset.params.pgc;
+          appState.pbs = preset.params.pbs;
+          appState.pigc = preset.params.pigc;
+          appState.pibs = preset.params.pibs;
+          appState.kfMultiplier = preset.params.kfMultiplier;
+          appState.activePresetId = preset.id;
+          syncSlidersFromState();
+          updateAllUI();
+        });
+
+        dom.presetButtons.appendChild(btn);
+      }
+    }
+
+    function syncSlidersFromState() {
+      dom.sliderPgc.value = String(appState.pgc);
+      dom.sliderPbs.value = String(appState.pbs);
+      dom.sliderPigc.value = String(appState.pigc);
+      dom.sliderPibs.value = String(appState.pibs);
+      dom.sliderKf.value = String(appState.kfMultiplier);
+    }
+
+    function renderCodeInspector(m) {
+      const nfpFmt = (m.nfp >= 0 ? "+" : "") + m.nfp.toFixed(2);
+      const nfpClass = m.nfp > 0 ? "tok-val" : "tok-warn";
+      const gfrClass = m.gfr > 0 ? "tok-val" : "tok-warn";
+
+      const lines = [
+        {
+          num: 1,
+          highlight: false,
+          html: `<span class="tok-cmt">// Evaluación en vivo de las Fuerzas de Starling en la nefrona</span>`
+        },
+        {
+          num: 2,
+          highlight: true,
+          html: `<span class="tok-kw">const</span> pgc <span class="tok-op">=</span> <span class="tok-num">${m.pgc.toFixed(1)}</span>; <span class="tok-cmt">// Presión hidrostática capilar (mmHg)</span>`
+        },
+        {
+          num: 3,
+          highlight: true,
+          html: `<span class="tok-kw">const</span> pbs <span class="tok-op">=</span> <span class="tok-num">${m.pbs.toFixed(1)}</span>; <span class="tok-cmt">// Presión hidrostática cápsula de Bowman (mmHg)</span>`
+        },
+        {
+          num: 4,
+          highlight: true,
+          html: `<span class="tok-kw">const</span> pigc <span class="tok-op">=</span> <span class="tok-num">${m.pigc.toFixed(1)}</span>; <span class="tok-cmt">// Presión oncótica capilar glomerular (mmHg)</span>`
+        },
+        {
+          num: 5,
+          highlight: true,
+          html: `<span class="tok-kw">const</span> pibs <span class="tok-op">=</span> <span class="tok-num">${m.pibs.toFixed(1)}</span>; <span class="tok-cmt">// Presión oncótica espacio de Bowman (mmHg)</span>`
+        },
+        {
+          num: 6,
+          highlight: false,
+          html: `<span class="tok-kw">const</span> deltaP <span class="tok-op">=</span> pgc <span class="tok-op">-</span> pbs; <span class="tok-cmt">// → ${m.deltaP.toFixed(2)} mmHg</span>`
+        },
+        {
+          num: 7,
+          highlight: false,
+          html: `<span class="tok-kw">const</span> deltaPi <span class="tok-op">=</span> pigc <span class="tok-op">-</span> pibs; <span class="tok-cmt">// → ${m.deltaPi.toFixed(2)} mmHg</span>`
+        },
+        {
+          num: 8,
+          highlight: true,
+          html: `<span class="tok-kw">const</span> nfp <span class="tok-op">=</span> deltaP <span class="tok-op">-</span> deltaPi; <span class="tok-cmt">// Presión Neta de Filtración → </span><span class="${nfpClass}">${nfpFmt} mmHg</span>`
+        },
+        {
+          num: 9,
+          highlight: false,
+          html: `<span class="tok-kw">const</span> kf <span class="tok-op">=</span> <span class="tok-num">12.5</span> <span class="tok-op">*</span> <span class="tok-num">${m.kfMultiplier.toFixed(2)}</span>; <span class="tok-cmt">// Coeficiente de filtración → ${m.kfEfectivo.toFixed(2)} mL/min/mmHg</span>`
+        },
+        {
+          num: 10,
+          highlight: true,
+          html: `<span class="tok-kw">const</span> gfr <span class="tok-op">=</span> kf <span class="tok-op">*</span> nfp <span class="tok-op">&gt;</span> <span class="tok-num">0</span> <span class="tok-op">?</span> kf <span class="tok-op">*</span> nfp <span class="tok-op">:</span> <span class="tok-num">0</span>; <span class="tok-cmt">// TFG estimada → </span><span class="${gfrClass}">${m.gfr.toFixed(1)} mL/min</span>`
+        }
+      ];
+
+      dom.codeInspector.innerHTML = lines
+        .map(
+          (l) =>
+            `<div class="code-line${l.highlight ? " highlight" : ""}"><span class="line-num">${l.num}</span><span>${l.html}</span></div>`
+        )
+        .join("");
+    }
+
+    function updateClinicalNote(m) {
+      const matchedPreset = PRESETS.find((p) => p.id === appState.activePresetId);
+
+      if (matchedPreset) {
+        dom.clinicalStatusPill.textContent = matchedPreset.badgeText;
+        dom.clinicalStatusPill.style.background = matchedPreset.badgeBg;
+        dom.clinicalStatusPill.style.color = matchedPreset.badgeColor;
+        dom.clinicalStatusPill.style.border = `1px solid ${matchedPreset.badgeColor}55`;
+        dom.clinicalTitle.textContent = matchedPreset.title;
+        dom.clinicalParagraph1.textContent = matchedPreset.p1;
+        dom.clinicalParagraph2.textContent = matchedPreset.p2;
+        return;
+      }
+
+      // Modo personalizado tras mover algún slider manualmente
+      dom.clinicalStatusPill.textContent = "⚙ Estado: Parámetros Personalizados";
+      dom.clinicalStatusPill.style.background = "rgba(34, 211, 238, 0.14)";
+      dom.clinicalStatusPill.style.color = "#22d3ee";
+      dom.clinicalStatusPill.style.border = "1px solid rgba(34, 211, 238, 0.35)";
+      dom.clinicalTitle.textContent = "Configuración Manual de Fuerzas de Starling";
+
+      if (m.nfp <= 0) {
+        dom.clinicalParagraph1.textContent = `La presión neta de filtración actual es ${m.nfp.toFixed(1)} mmHg (≤ 0). Las fuerzas opositoras (P_bs = ${m.pbs.toFixed(1)} mmHg y π_gc = ${m.pigc.toFixed(1)} mmHg) igualan o superan a las fuerzas favorables (P_gc = ${m.pgc.toFixed(1)} mmHg y π_bs = ${m.pibs.toFixed(1)} mmHg), anulando la TFG (0.0 mL/min).`;
+      } else {
+        dom.clinicalParagraph1.textContent = `Con P_gc = ${m.pgc.toFixed(1)} mmHg, P_bs = ${m.pbs.toFixed(1)} mmHg, π_gc = ${m.pigc.toFixed(1)} mmHg y π_bs = ${m.pibs.toFixed(1)} mmHg, la NFP asciende a +${m.nfp.toFixed(1)} mmHg y la TFG estimada es de ${m.gfr.toFixed(1)} mL/min (K_f = ${m.kfEfectivo.toFixed(1)} mL/min/mmHg).`;
+      }
+
+      dom.clinicalParagraph2.textContent =
+        m.pibs > 1 || m.kfMultiplier < 0.9
+          ? "Se detecta alteración en la barrera o presencia de proteínas en el espacio de Bowman (π_bs > 0), lo que en la simulación permite observar fuga ocasional de moléculas proteicas y cambios en el coeficiente de filtración."
+          : "La barrera mantiene retenidos a los eritrocitos y a las proteínas plasmáticas en el capilar mientras modula el paso de agua y solutos pequeños según la NFP.";
+    }
+
+    function updateAllUI() {
+      const m = evaluarEstadoStarling(appState);
+
+      // Textos de sliders
+      dom.outPgc.textContent = `${m.pgc.toFixed(1)} mmHg`;
+      dom.outPbs.textContent = `${m.pbs.toFixed(1)} mmHg`;
+      dom.outPigc.textContent = `${m.pigc.toFixed(1)} mmHg`;
+      dom.outPibs.textContent = `${m.pibs.toFixed(1)} mmHg`;
+      dom.outKf.textContent = `${m.kfMultiplier.toFixed(2)}× (${m.kfEfectivo.toFixed(1)} mL/min/mmHg)`;
+
+      // KPIs superiores
+      const nfpSign = m.nfp >= 0 ? "+" : "";
+      dom.kpiNfp.textContent = `${nfpSign}${m.nfp.toFixed(1)} mmHg`;
+      dom.kpiNfp.style.color = m.nfp > 0 ? "#22d3ee" : "#fb7185";
+      dom.kpiNfpStatus.textContent = m.nfp > 0 ? "Gradiente neto filtrante" : "Sin filtración neta";
+
+      dom.kpiGfr.textContent = `${m.gfr.toFixed(1)} mL/min`;
+      dom.kpiGfr.style.color = m.gfr > 165 ? "#fb7185" : m.gfr < 50 ? "#fbbf24" : "#34d399";
+      if (m.gfr === 0) {
+        dom.kpiGfrStatus.textContent = "Filtración detenida (0 mL/min)";
+      } else if (m.gfr > 165) {
+        dom.kpiGfrStatus.textContent = "Hiperfiltración elevada";
+      } else if (m.gfr < 75) {
+        dom.kpiGfrStatus.textContent = "Hipofiltración / descenso TFG";
+      } else {
+        dom.kpiGfrStatus.textContent = "Rango fisiológico de referencia";
+      }
+
+      dom.kpiGross.textContent = `${m.fuerzasProFiltracion.toFixed(0)} vs ${m.fuerzasAntiFiltracion.toFixed(0)} mmHg`;
+      dom.kpiBarrierLabel.textContent = `Barrera ${m.kfMultiplier.toFixed(2)}× · π_bs ${m.pibs.toFixed(1)} mmHg`;
+
+      // Barras de balance de fuerzas (escala máxima de referencia 110 mmHg para presiones individuales)
+      const clampPct = (v, maxV) => Math.max(0, Math.min(100, (v / maxV) * 100));
+
+      dom.barPgc.style.width = `${clampPct(m.pgc, 110)}%`;
+      dom.valPgcBar.textContent = m.pgc.toFixed(1);
+
+      dom.barPbs.style.width = `${clampPct(m.pbs, 110)}%`;
+      dom.valPbsBar.textContent = m.pbs.toFixed(1);
+
+      dom.barPigc.style.width = `${clampPct(m.pigc, 110)}%`;
+      dom.valPigcBar.textContent = m.pigc.toFixed(1);
+
+      dom.barPibs.style.width = `${clampPct(m.pibs, 110)}%`;
+      dom.valPibsBar.textContent = m.pibs.toFixed(1);
+
+      // NFP en barra (rango visible de -40 a +80 mmHg mapeado a 0..100%)
+      const nfpNorm = clampPct(((m.nfp + 40) / 120) * 100, 100);
+      dom.barNfp.style.width = `${nfpNorm}%`;
+      dom.barNfp.style.background =
+        m.nfp > 0
+          ? "linear-gradient(90deg, #0d9488, #22d3ee)"
+          : "linear-gradient(90deg, #be123c, #fb7185)";
+      dom.valNfpBar.textContent = `${nfpSign}${m.nfp.toFixed(1)}`;
+      dom.valNfpBar.style.color = m.nfp > 0 ? "#22d3ee" : "#fb7185";
+
+      dom.forceSummaryText.textContent = `ΔP = ${m.deltaP.toFixed(1)} mmHg · Δπ = ${m.deltaPi.toFixed(1)} mmHg`;
+
+      renderPresets();
+      renderCodeInspector(m);
+      updateClinicalNote(m);
+    }
+
+    /**
+     * =========================================================================
+     * 6. EVENTOS DE INTERACCIÓN Y ARRANQUE
+     * =========================================================================
+     */
+
+    function bindEvents() {
+      const wireSlider = (sliderEl, stateKey) => {
+        sliderEl.addEventListener("input", () => {
+          appState[stateKey] = parseFloat(sliderEl.value);
+          appState.activePresetId = null;
+          updateAllUI();
+        });
+      };
+
+      wireSlider(dom.sliderPgc, "pgc");
+      wireSlider(dom.sliderPbs, "pbs");
+      wireSlider(dom.sliderPigc, "pigc");
+      wireSlider(dom.sliderPibs, "pibs");
+      wireSlider(dom.sliderKf, "kfMultiplier");
+
+      dom.btnResetNormal.addEventListener("click", () => {
+        const normal = PRESETS[0];
+        Object.assign(appState, normal.params, { activePresetId: normal.id });
+        syncSlidersFromState();
+        updateAllUI();
+      });
+
+      dom.btnTogglePause.addEventListener("click", () => {
+        appState.paused = !appState.paused;
+        dom.btnTogglePause.textContent = appState.paused ? "Reanudar Flujo" : "Pausar / Reanudar Flujo";
+      });
+
+      window.addEventListener("resize", () => {
+        resizeCanvas();
+      });
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      resizeCanvas();
+      inicializarParticulas();
+      bindEvents();
+      syncSlidersFromState();
+      updateAllUI();
+      requestAnimationFrame(animationLoop);
+    });
+  </script>
+</body>
+</html>
