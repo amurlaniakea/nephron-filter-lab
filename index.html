@@ -1761,5 +1761,58 @@
   </script>
 
 <div style="font-family:monospace;font-weight:800;padding:.4rem .8rem"><span style="color:#22c55e">MagoPredator</span> <span style="color:#ef4444">SPAIN</span></div>
+<section id="starling-scoreboard-section" style="margin:1.5rem auto;max-width:1200px;padding:1rem 1.2rem;background:#0d141f;color:#e6edf5;border:1px solid #223246;border-radius:12px;font-family:system-ui,-apple-system,sans-serif">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap;margin-bottom:.9rem">
+    <div>
+      <h2 style="margin:0;font-size:1.05rem;color:#38bdf8">Marcador de Datos de Fuerzas de Starling (En Vivo)</h2>
+      <p style="margin:.2rem 0 0;font-size:.82rem;color:#94a3b8">Clasificación de variables, expresión y lectura dinámica sincronizada con los controles</p>
+    </div>
+    <span id="sb-status" style="font-size:.82rem;font-weight:700;padding:.35rem .75rem;border-radius:999px;background:#132235;color:#34d399;border:1px solid rgba(52,211,153,.3)">● Fisiología Normal</span>
+  </div>
+  <div style="overflow-x:auto">
+    <table style="width:100%;border-collapse:collapse;font-size:.88rem">
+      <thead>
+        <tr style="border-bottom:1px solid #223246;color:#94a3b8;text-align:left">
+          <th style="padding:.55rem .7rem">Clasificación</th>
+          <th style="padding:.55rem .7rem">Variable / Fórmula</th>
+          <th style="padding:.55rem .7rem">Dato en Vivo</th>
+          <th style="padding:.55rem .7rem">Rol en la Filtración</th>
+        </tr>
+      </thead>
+      <tbody id="sb-tbody"></tbody>
+    </table>
+  </div>
+</section>
+<script id="starling-scoreboard-script" type="module">
+import { computeStarling } from "./src/starling.js";
+const ids = ["sliderPgc","sliderPbs","sliderPigc","sliderPibs","sliderKf"];
+const els = Object.fromEntries(ids.map(id => [id, document.getElementById(id)]));
+const tbody = document.getElementById("sb-tbody");
+const statusEl = document.getElementById("sb-status");
+const row = (cls, expr, val, role, accent = "#f8fafc") => `<tr style="border-bottom:1px solid rgba(34,50,70,.65)"><td style="padding:.55rem .7rem;color:#cbd5e1;font-weight:600">${cls}</td><td style="padding:.55rem .7rem;font-family:ui-monospace,monospace;color:#7dd3fc">${expr}</td><td style="padding:.55rem .7rem;font-family:ui-monospace,monospace;font-weight:700;color:${accent}">${val}</td><td style="padding:.55rem .7rem;color:#94a3b8">${role}</td></tr>`;
+function renderTable() {
+  const pgc = +(els.sliderPgc?.value ?? 55), pbs = +(els.sliderPbs?.value ?? 15);
+  const pigc = +(els.sliderPigc?.value ?? 30), pibs = +(els.sliderPibs?.value ?? 0);
+  const mult = +(els.sliderKf?.value ?? 1), kf = +(12.5 * mult).toFixed(2);
+  const d = computeStarling({ pgc, pbs, pigc, pibs, kf }), s = d.nfp >= 0 ? "+" : "";
+  tbody.innerHTML = [
+    row("Presión Hidrostática Capilar", "pgc", `${d.pgc.toFixed(1)} mmHg`, "Favorece la filtración hacia Bowman", "#38bdf8"),
+    row("Presión Hidrostática Bowman", "pbs", `${d.pbs.toFixed(1)} mmHg`, "Se opone a la filtración", "#f87171"),
+    row("Presión Oncótica Capilar", "pigc", `${d.pigc.toFixed(1)} mmHg`, "Retiene agua por proteínas plasmáticas", "#fbbf24"),
+    row("Presión Oncótica Bowman", "pibs", `${d.pibs.toFixed(1)} mmHg`, "Favorece filtración (≈ 0 en fisiología)", "#94a3b8"),
+    row("Gradiente Hidrostático (ΔP)", "pgc - pbs", `${d.deltaP.toFixed(2)} mmHg`, "Fuerza hidrostática neta", "#e2e8f0"),
+    row("Gradiente Oncótico (Δπ)", "pigc - pibs", `${d.deltaPi.toFixed(2)} mmHg`, "Fuerza oncótica neta opositora", "#e2e8f0"),
+    row("Presión Neta de Filtración", "deltaP - deltaPi", `${s}${d.nfp.toFixed(2)} mmHg`, "Impulso neto efectivo de filtración", d.nfp > 0 ? "#34d399" : "#f87171"),
+    row("Coeficiente de Filtración", `12.5 * ${mult.toFixed(2)}`, `${d.kf.toFixed(2)} mL/min/mmHg`, "Permeabilidad × área glomerular", "#38bdf8"),
+    row("Tasa de Filtración Glomerular", "kf * nfp", `${d.gfr.toFixed(1)} mL/min`, "Volumen filtrado por minuto", d.gfr >= 90 && d.gfr <= 150 ? "#34d399" : "#fbbf24")
+  ].join("");
+  const ok = d.gfr >= 90 && d.gfr <= 150 && d.nfp > 0;
+  statusEl.textContent = ok ? "● Fisiología Normal" : d.gfr > 150 ? "● Hiperfiltración Glomerular" : "● Filtración Reducida / Alterada";
+  statusEl.style.color = ok ? "#34d399" : d.gfr > 150 ? "#fbbf24" : "#f87171";
+}
+ids.forEach(id => { els[id]?.addEventListener("input", renderTable); els[id]?.addEventListener("change", renderTable); });
+document.addEventListener("click", () => setTimeout(renderTable, 20));
+renderTable();
+</script>
 </body>
 </html>
