@@ -1761,49 +1761,5 @@
   </script>
 
 <div style="font-family:monospace;font-weight:800;padding:.4rem .8rem"><span style="color:#22c55e">MagoPredator</span> <span style="color:#ef4444">SPAIN</span></div>
-<section id="starling-live-cards" style="margin:1.5rem auto;max-width:1200px;padding:1rem;background:#0d141f;color:#e6edf5;border:1px solid #223246;border-radius:12px;font-family:ui-monospace,monospace">
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap;margin-bottom:.85rem">
-    <div>
-      <h2 style="margin:0;font-size:1.05rem;color:#38bdf8">Motor de Cálculo en JavaScript Puro (Línea a Línea)</h2>
-      <p style="margin:.2rem 0 0;font-size:.8rem;color:#8fa3b8">Recuadros sincronizados en vivo con sliderPgc, sliderPbs, sliderPigc, sliderPibs y sliderKf</p>
-    </div>
-    <div id="starling-badge" style="font-size:.84rem;font-weight:700;padding:.35rem .7rem;border-radius:999px;background:#132235;color:#34d399">● Fisiología Normal</div>
-  </div>
-  <div id="starling-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.65rem;margin-bottom:.85rem"></div>
-  <p id="starling-summary" style="margin:0;font-size:.83rem;color:#cbd5e1;line-height:1.5"></p>
-</section>
-<script type="module">
-import { computeStarling } from "./src/starling.js";
-const ids = ["sliderPgc","sliderPbs","sliderPigc","sliderPibs","sliderKf"];
-const els = Object.fromEntries(ids.map(id => [id, document.getElementById(id)]));
-const grid = document.getElementById("starling-grid");
-const badge = document.getElementById("starling-badge");
-const summary = document.getElementById("starling-summary");
-const box = (code, val, note) => `<div style="padding:.65rem .75rem;background:#070c13;border:1px solid #1c2b3d;border-radius:8px"><div style="font-size:.74rem;color:#7dd3fc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${code}</div><div style="font-size:1rem;font-weight:700;color:#f8fafc;margin:.2rem 0">${val}</div><div style="font-size:.72rem;color:#94a3b8">${note}</div></div>`;
-function render() {
-  const pgc = +(els.sliderPgc?.value ?? 55), pbs = +(els.sliderPbs?.value ?? 15);
-  const pigc = +(els.sliderPigc?.value ?? 30), pibs = +(els.sliderPibs?.value ?? 0);
-  const kFactor = +(els.sliderKf?.value ?? 1), kf = +(12.5 * kFactor).toFixed(2);
-  const d = computeStarling({ pgc, pbs, pigc, pibs, kf }), s = d.nfp >= 0 ? "+" : "";
-  grid.innerHTML = [
-    box("const pgc", `${d.pgc.toFixed(1)} mmHg`, "Presión hidrostática capilar"),
-    box("const pbs", `${d.pbs.toFixed(1)} mmHg`, "Presión cápsula de Bowman"),
-    box("const pigc", `${d.pigc.toFixed(1)} mmHg`, "Presión oncótica capilar"),
-    box("const pibs", `${d.pibs.toFixed(1)} mmHg`, "Presión oncótica Bowman"),
-    box("deltaP = pgc - pbs", `${d.deltaP.toFixed(2)} mmHg`, "Gradiente hidrostático"),
-    box("deltaPi = pigc - pibs", `${d.deltaPi.toFixed(2)} mmHg`, "Gradiente oncótico"),
-    box("nfp = deltaP - deltaPi", `${s}${d.nfp.toFixed(2)} mmHg`, "Presión neta de filtración"),
-    box(`kf = 12.5 * ${kFactor.toFixed(2)}`, `${d.kf.toFixed(2)} mL/min/mmHg`, "Coeficiente de filtración"),
-    box("gfr = kf * nfp", `${d.gfr.toFixed(1)} mL/min`, "TFG estimada")
-  ].join("");
-  const ok = d.gfr >= 90 && d.gfr <= 150 && d.nfp > 0;
-  badge.textContent = ok ? "● Fisiología Normal" : d.gfr > 150 ? "● Hiperfiltración Glomerular" : "● Filtración Reducida / Alterada";
-  badge.style.color = ok ? "#34d399" : d.gfr > 150 ? "#fbbf24" : "#f87171";
-  summary.textContent = `NFP = (${d.pgc.toFixed(1)} - ${d.pbs.toFixed(1)}) - (${d.pigc.toFixed(1)} - ${d.pibs.toFixed(1)}) = ${s}${d.nfp.toFixed(2)} mmHg · Kf = ${d.kf.toFixed(2)} mL/min/mmHg · TFG = ${d.gfr.toFixed(1)} mL/min.`;
-}
-ids.forEach(id => { els[id]?.addEventListener("input", render); els[id]?.addEventListener("change", render); });
-document.addEventListener("click", () => setTimeout(render, 20));
-render();
-</script>
 </body>
 </html>
