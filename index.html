@@ -703,6 +703,14 @@
   </style>
 </head>
 <body>
+<div id="biosphere-top-bar" style="display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap;padding:.55rem 1rem;margin-bottom:.75rem;background:rgba(13,20,31,.92);border-bottom:1px solid rgba(148,163,184,.2);font-size:.86rem;color:#e2e8f0">
+  <span id="motto-line" style="font-weight:600;letter-spacing:.01em">«Tecnósfera al servicio de la Biósfera.» — «La Paz Es El Camino.»</span>
+  <div id="lang-switcher" role="group" aria-label="Selector de idioma" style="display:inline-flex;gap:.35rem">
+    <button type="button" data-lang="es" style="padding:.25rem .55rem;border-radius:6px;border:1px solid #38bdf8;background:#0ea5e9;color:#071019;font-weight:700;cursor:pointer">ES</button>
+    <button type="button" data-lang="fr" style="padding:.25rem .55rem;border-radius:6px;border:1px solid #334155;background:#0f172a;color:#cbd5e1;font-weight:600;cursor:pointer">FR</button>
+    <button type="button" data-lang="en" style="padding:.25rem .55rem;border-radius:6px;border:1px solid #334155;background:#0f172a;color:#cbd5e1;font-weight:600;cursor:pointer">EN</button>
+  </div>
+</div>
   <div class="app-shell">
     <!-- =====================================================================
          ENCABEZADO CLÍNICO Y KPIs EN TIEMPO REAL
@@ -1813,6 +1821,96 @@ function renderTable() {
 ids.forEach(id => { els[id]?.addEventListener("input", renderTable); els[id]?.addEventListener("change", renderTable); });
 document.addEventListener("click", () => setTimeout(renderTable, 20));
 renderTable();
+</script>
+<script id="starling-i18n-script" type="module">
+const I18N = {
+  es: {
+    motto: "«Tecnósfera al servicio de la Biósfera.» — «La Paz Es El Camino.»",
+    sbTitle: "Marcador de Datos de Fuerzas de Starling (En Vivo)",
+    sbSub: "Clasificación de variables, expresión y lectura dinámica sincronizada con los controles",
+    hCls: "Clasificación", hExpr: "Variable / Fórmula", hVal: "Dato en Vivo", hRole: "Rol en la Filtración",
+    ok: "● Fisiología Normal", hyper: "● Hiperfiltración Glomerular", low: "● Filtración Reducida / Alterada",
+    r1: ["Presión Hidrostática Capilar", "Favorece la filtración hacia Bowman"],
+    r2: ["Presión Hidrostática Bowman", "Se opone a la filtración"],
+    r3: ["Presión Oncótica Capilar", "Retiene agua por proteínas plasmáticas"],
+    r4: ["Presión Oncótica Bowman", "Favorece filtración (≈ 0 en fisiología)"],
+    r5: ["Gradiente Hidrostático (ΔP)", "Fuerza hidrostática neta"],
+    r6: ["Gradiente Oncótico (Δπ)", "Fuerza oncótica neta opositora"],
+    r7: ["Presión Neta de Filtración", "Impulso neto efectivo de filtración"],
+    r8: ["Coeficiente de Filtración", "Permeabilidad × área glomerular"],
+    r9: ["Tasa de Filtración Glomerular", "Volumen filtrado por minuto"]
+  },
+  fr: {
+    motto: "« Technosphère au service de la Biosphère. » — « La Paix Est Le Chemin. »",
+    sbTitle: "Tableau de Données des Forces de Starling (En Direct)",
+    sbSub: "Classification des variables, expression et lecture dynamique synchronisée aux commandes",
+    hCls: "Classification", hExpr: "Variable / Formule", hVal: "Valeur en Direct", hRole: "Rôle dans la Filtration",
+    ok: "● Physiologie Normale", hyper: "● Hyperfiltration Glomérulaire", low: "● Filtration Réduite / Altérée",
+    r1: ["Pression Hydrostatique Capillaire", "Favorise la filtration vers Bowman"],
+    r2: ["Pression Hydrostatique de Bowman", "S'oppose à la filtration"],
+    r3: ["Pression Oncotique Capillaire", "Retient l'eau via les protéines plasmatiques"],
+    r4: ["Pression Oncotique de Bowman", "Favorise la filtration (≈ 0 en physiologie)"],
+    r5: ["Gradient Hydrostatique (ΔP)", "Force hydrostatique nette"],
+    r6: ["Gradient Oncotique (Δπ)", "Force oncotique nette opposée"],
+    r7: ["Pression Nette de Filtration", "Impulsion nette effective de filtration"],
+    r8: ["Coefficient de Filtration", "Perméabilité × surface glomérulaire"],
+    r9: ["Débit de Filtration Glomérulaire", "Volume filtré par minute"]
+  },
+  en: {
+    motto: "“Technosphere in service of the Biosphere.” — “Peace Is The Way.”",
+    sbTitle: "Starling Forces Live Data Scoreboard",
+    sbSub: "Variable classification, formula, and live readout synced with simulation sliders",
+    hCls: "Classification", hExpr: "Variable / Formula", hVal: "Live Value", hRole: "Filtration Role",
+    ok: "● Normal Physiology", hyper: "● Glomerular Hyperfiltration", low: "● Reduced / Altered Filtration",
+    r1: ["Capillary Hydrostatic Pressure", "Drives filtration into Bowman's space"],
+    r2: ["Bowman Hydrostatic Pressure", "Opposes glomerular filtration"],
+    r3: ["Capillary Oncotic Pressure", "Retains fluid via plasma proteins"],
+    r4: ["Bowman Oncotic Pressure", "Favors filtration (≈ 0 physiologically)"],
+    r5: ["Hydrostatic Gradient (ΔP)", "Net hydrostatic driving force"],
+    r6: ["Oncotic Gradient (Δπ)", "Net opposing oncotic force"],
+    r7: ["Net Filtration Pressure", "Effective net filtration drive"],
+    r8: ["Filtration Coefficient", "Glomerular permeability × surface area"],
+    r9: ["Glomerular Filtration Rate", "Volume filtered per minute"]
+  }
+};
+window.__nephronLang = localStorage.getItem("nephron-lang") || "es";
+function applyLang(lang) {
+  const dict = I18N[lang] || I18N.es;
+  window.__nephronLang = Object.keys(I18N).includes(lang) ? lang : "es";
+  localStorage.setItem("nephron-lang", window.__nephronLang);
+  document.documentElement.lang = window.__nephronLang;
+  const motto = document.getElementById("motto-line");
+  if (motto) motto.textContent = dict.motto;
+  const sb = document.getElementById("starling-scoreboard-section");
+  if (sb) {
+    const h2 = sb.querySelector("h2"), sub = sb.querySelector("p"), ths = sb.querySelectorAll("th");
+    if (h2) h2.textContent = dict.sbTitle;
+    if (sub) sub.textContent = dict.sbSub;
+    if (ths.length >= 4) { [ths[0].textContent, ths[1].textContent, ths[2].textContent, ths[3].textContent] = [dict.hCls, dict.hExpr, dict.hVal, dict.hRole]; }
+    const rows = sb.querySelectorAll("tbody tr");
+    [dict.r1, dict.r2, dict.r3, dict.r4, dict.r5, dict.r6, dict.r7, dict.r8, dict.r9].forEach((pair, i) => {
+      if (rows[i] && rows[i].children.length >= 4) { rows[i].children[0].textContent = pair[0]; rows[i].children[3].textContent = pair[1]; }
+    });
+    const st = document.getElementById("sb-status");
+    if (st) {
+      const c = st.style.color;
+      st.textContent = c.includes("52, 211, 153") || c.includes("34d399") ? dict.ok : c.includes("251, 191, 36") || c.includes("fbbf24") ? dict.hyper : dict.low;
+    }
+  }
+  document.querySelectorAll("#lang-switcher button").forEach((btn) => {
+    const active = btn.dataset.lang === window.__nephronLang;
+    btn.style.background = active ? "#0ea5e9" : "#0f172a";
+    btn.style.color = active ? "#071019" : "#cbd5e1";
+    btn.style.borderColor = active ? "#38bdf8" : "#334155";
+    btn.style.fontWeight = active ? "700" : "600";
+  });
+}
+document.querySelectorAll("#lang-switcher button").forEach((btn) => {
+  btn.addEventListener("click", () => { applyLang(btn.dataset.lang); setTimeout(() => applyLang(window.__nephronLang), 30); });
+});
+document.addEventListener("input", () => setTimeout(() => applyLang(window.__nephronLang), 20), true);
+document.addEventListener("click", () => setTimeout(() => applyLang(window.__nephronLang), 35));
+applyLang(window.__nephronLang);
 </script>
 </body>
 </html>
