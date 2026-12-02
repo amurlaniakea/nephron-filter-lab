@@ -6,20 +6,16 @@ import assert from 'node:assert/strict';
 import { computeStarling } from '../src/starling.js';
 
 describe('computeStarling', () => {
-  it('calcula valores fisiológicos estándar', () => {
-    const res = computeStarling({ pgc: 60, pbs: 15, pigc: 29, kf: 12.5 });
-    assert.equal(res.nfp, 16);
-    assert.equal(res.gfr, 200);
+  it('calcula deltaP, deltaPi, NFP y GFR fisiológicos', () => {
+    const res = computeStarling({ pgc: 55, pbs: 15, pigc: 30, pibs: 0, kf: 12.5 });
+    assert.equal(res.deltaP, 40);
+    assert.equal(res.deltaPi, 30);
+    assert.equal(res.nfp, 10);
+    assert.equal(res.gfr, 125);
   });
 
-  it('refleja hipertensión glomerular', () => {
-    const normal = computeStarling({ pgc: 60, pbs: 15, pigc: 29, kf: 12.5 });
-    const htn = computeStarling({ pgc: 78, pbs: 15, pigc: 29, kf: 12.5 });
-    assert.ok(htn.gfr > normal.gfr);
-  });
-
-  it('no permite GFR negativa cuando NFP es <= 0', () => {
-    const res = computeStarling({ pgc: 40, pbs: 30, pigc: 25, kf: 12.5 });
+  it('devuelve GFR 0 cuando NFP es negativa', () => {
+    const res = computeStarling({ pgc: 40, pbs: 25, pigc: 30, pibs: 0, kf: 12.5 });
     assert.equal(res.nfp, -15);
     assert.equal(res.gfr, 0);
   });

@@ -1759,6 +1759,66 @@
       requestAnimationFrame(animationLoop);
     });
   </script>
+
+<section id="starling-live-engine" style="margin:1.25rem auto;max-width:1200px;padding:1rem;background:#101722;color:#e6edf5;border:1px solid #233347;border-radius:10px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">
+  <h2 style="margin:0 0 .25rem;font-size:1.05rem;color:#38bdf8">Motor de Cálculo en JavaScript Puro (Línea a Línea)</h2>
+  <p style="margin:0 0 .85rem;font-size:.82rem;color:#8ea2b8">Cada línea se evalúa en vivo con los valores actuales de la simulación</p>
+  <pre id="starling-code-lines" style="margin:0 0 .85rem;padding:.85rem;background:#070b10;border:1px solid #1e2d3f;border-radius:8px;overflow-x:auto;font-size:.82rem;line-height:1.55"></pre>
+  <div id="starling-status-line" style="font-size:.86rem;font-weight:700;margin-bottom:.6rem;color:#34d399">● Estado: Fisiología Normal</div>
+  <h3 id="starling-note-title" style="margin:0 0 .35rem;font-size:.95rem;color:#e6edf5">Equilibrio Dinámico en la Nefrona Sana</h3>
+  <p id="starling-note-body" style="margin:0 0 .5rem;font-size:.84rem;color:#cbd5e1;line-height:1.5"></p>
+  <p style="margin:0;font-size:.82rem;color:#93a4b8;line-height:1.5">Los eritrocitos y la gran mayoría de las proteínas plasmáticas quedan retenidos en el capilar glomerular gracias al tamaño y carga negativa de la barrera trilaminar, mientras el agua, los iones y la glucosa pasan hacia el espacio de Bowman.</p>
+</section>
+<script type="module">
+  import { computeStarling } from "./src/starling.js";
+  const pre = document.getElementById("starling-code-lines");
+  const statusEl = document.getElementById("starling-status-line");
+  const noteTitle = document.getElementById("starling-note-title");
+  const noteBody = document.getElementById("starling-note-body");
+
+  function readInputs() {
+    const pgcEl = document.querySelector('input[type="range"][id*="pgc" i], input[type="range"][name*="pgc" i]');
+    const pbsEl = document.querySelector('input[type="range"][id*="pbs" i], input[type="range"][name*="pbs" i]');
+    const pigcEl = document.querySelector('input[type="range"][id*="pigc" i], input[type="range"][name*="pigc" i]');
+    const kfEl = document.querySelector('input[type="range"][id*="kf" i], input[type="range"][name*="kf" i]');
+    return {
+      pgc: pgcEl ? Number(pgcEl.value) : 55.0,
+      pbs: pbsEl ? Number(pbsEl.value) : 15.0,
+      pigc: pigcEl ? Number(pigcEl.value) : 30.0,
+      pibs: 0.0,
+      kf: kfEl ? Number(kfEl.value) : 12.5
+    };
+  }
+
+  function renderLive() {
+    const d = computeStarling(readInputs());
+    const signNfp = d.nfp >= 0 ? "+" : "";
+    pre.textContent = [
+      "// Evaluación en vivo de las Fuerzas de Starling en la nefrona",
+      `const pgc = ${d.pgc.toFixed(1)}; // Presión hidrostática capilar (mmHg)`,
+      `const pbs = ${d.pbs.toFixed(1)}; // Presión hidrostática cápsula de Bowman (mmHg)`,
+      `const pigc = ${d.pigc.toFixed(1)}; // Presión oncótica capilar glomerular (mmHg)`,
+      `const pibs = ${d.pibs.toFixed(1)}; // Presión oncótica espacio de Bowman (mmHg)`,
+      `const deltaP = pgc - pbs; // → ${d.deltaP.toFixed(2)} mmHg`,
+      `const deltaPi = pigc - pibs; // → ${d.deltaPi.toFixed(2)} mmHg`,
+      `const nfp = deltaP - deltaPi; // Presión Neta de Filtración → ${signNfp}${d.nfp.toFixed(2)} mmHg`,
+      `const kf = ${d.kf.toFixed(1)} * 1.00; // Coeficiente de filtración → ${d.kf.toFixed(2)} mL/min/mmHg`,
+      `const gfr = kf * nfp > 0 ? kf * nfp : 0; // TFG estimada → ${d.gfr.toFixed(1)} mL/min`
+    ].join("\n");
+
+    const isNormal = d.gfr >= 90 && d.gfr <= 150 && d.nfp > 0;
+    statusEl.textContent = isNormal ? "● Estado: Fisiología Normal" : d.gfr > 150 ? "● Estado: Hiperfiltración Glomerular" : "● Estado: Filtración Reducida / Alterada";
+    statusEl.style.color = isNormal ? "#34d399" : d.gfr > 150 ? "#fbbf24" : "#f87171";
+
+    noteTitle.textContent = isNormal ? "Equilibrio Dinámico en la Nefrona Sana" : "Respuesta Dinámica de las Fuerzas de Starling";
+    noteBody.textContent = `Con P_gc = ${d.pgc.toFixed(0)} mmHg, P_bs = ${d.pbs.toFixed(0)} mmHg y π_gc = ${d.pigc.toFixed(0)} mmHg (con π_bs ≈ ${d.pibs.toFixed(0)} mmHg), la presión neta de filtración resulta en NFP = (${d.pgc.toFixed(0)} − ${d.pbs.toFixed(0)}) − (${d.pigc.toFixed(0)} − ${d.pibs.toFixed(0)}) = ${signNfp}${d.nfp.toFixed(0)} mmHg. Multiplicada por K_f = ${d.kf.toFixed(1)} mL/min/mmHg, genera una TFG cercana a ${d.gfr.toFixed(1)} mL/min.`;
+  }
+
+  document.addEventListener("input", renderLive);
+  document.addEventListener("click", () => setTimeout(renderLive, 0));
+  renderLive();
+</script>
+
 <div style="font-family:monospace;font-weight:800;padding:.4rem .8rem"><span style="color:#22c55e">MagoPredator</span> <span style="color:#ef4444">SPAIN</span></div>
 </body>
 </html>
