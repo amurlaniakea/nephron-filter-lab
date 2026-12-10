@@ -27,4 +27,4 @@ Ejecución local de pruebas y servidor estático:
 
 - **Autor**: Pedro Sordo Martínez
 - **e-mail**: amurlaniakea@gmail.com
-- **Hugging Face**: [MagoPredator](https://huggingface.co/MagoPredator)
+- **DEV Blog:** [MagoPredator](https://dev.to/magopredator)
