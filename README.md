@@ -5,7 +5,7 @@
 
 Simulación interactiva ligera y sin dependencias externas de la **dinámica del filtrado glomerular (TFG / GFR)** en la nefrona, gobernada por las **fuerzas de Starling** y evaluada línea a línea en JavaScript puro.
 
-Autor: Pedro Sordo Martínez `<amurlaniakea@gmail.com>`  
+Autor: Pedro Sordo Martínez `<amurlaniakea@gmail.com>`
 Licencia: `AGPL-3.0-or-later`
 
 ## Qué simula y enfoque didáctico
@@ -14,11 +14,17 @@ Licencia: `AGPL-3.0-or-later`
 - **Ecuaciones de Starling en vivo:** cálculo explícito de `deltaP`, `deltaPi`, presión neta de filtración (`NFP`) y tasa de filtración glomerular (`GFR`) actualizando cada línea en tiempo real al mover los controles.
 - **Escenarios fisiológicos y patológicos:** estado fisiológico normal, hipertensión glomerular, síndrome nefrótico y caída de presión neta / hipofiltración.
 
-Ejecucion local de pruebas y servidor estatico:
-- Pruebas unitarias: node --test tests/*.test.js
-- Servidor local: python3 -m http.server 8000
+Ejecución local de pruebas y servidor estático:
+- Pruebas unitarias: `node --test tests/*.test.js`
+- Servidor local: `python3 -m http.server 8000`
 
 ## Desarrollo y despliegue
 
 - Trabajo mediante ramas y parches numerados bajo `AGPL-3.0-or-later`.
-- Despliegue automatico en GitHub Pages tras pasar las pruebas en Node 22.
+- Despliegue automático en GitHub Pages tras pasar las pruebas en Node 22.
+
+## 📧 Contacto
+
+- **Autor**: Pedro Sordo Martínez
+- **e-mail**: amurlaniakea@gmail.com
+- **Hugging Face**: [MagoPredator](https://huggingface.co/MagoPredator)
