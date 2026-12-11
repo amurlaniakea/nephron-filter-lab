@@ -3,6 +3,8 @@
 
 **MagoPredator** **SPAIN**
 
+![Nephron-Filter-Lab Screenshot](assets/images/screenshot.png)
+
 Simulación interactiva ligera y sin dependencias externas de la **dinámica del filtrado glomerular (TFG / GFR)** en la nefrona, gobernada por las **fuerzas de Starling** y evaluada línea a línea en JavaScript puro.
 
 Autor: Pedro Sordo Martínez `<amurlaniakea@gmail.com>`
